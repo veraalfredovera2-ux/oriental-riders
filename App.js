@@ -116,7 +116,7 @@ export default function App() {
     if (!rider?.id) return;
     registrarPushRider(rider.id);
     cargarTodo();
-    const t = setInterval(cargarTodo, 4000);
+    const t = setInterval(cargarTodo, 2000);
     return () => clearInterval(t);
   }, [rider?.id]);
 
@@ -342,7 +342,7 @@ export default function App() {
                 </View>
                 {tab === 'disponibles' && (
                   <TouchableOpacity style={{ backgroundColor: '#16A34A', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 10 }} onPress={() => aceptarPedido(p)} disabled={cargando}>
-                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🛵 ACEPTAR Y RECOGER PEDIDO</Text>
+                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🛵 PEDIDO RECOGIDO (EN CAMINO) </Text>
                   </TouchableOpacity>
                 )}
                 {tab === 'en_curso' && (
@@ -352,7 +352,7 @@ export default function App() {
                     </TouchableOpacity>
                     <TouchableOpacity style={{ backgroundColor: p.recibido_cliente ? '#16A34A' : '#374151', borderRadius: 12, paddingVertical: 13, alignItems: 'center' }} onPress={() => finalizarEntrega(p)} disabled={cargando}>
                       <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>
-                        {p.recibido_cliente ? '✅ COMPLETAR ENTREGA (+PUNTOS)' : '⏳ ESPERANDO RECEPCIÓN DEL CLIENTE'}
+                        {p.recibido_cliente ? '✅ PEDIDO ENTREGADO (+PUNTOS)' : '⏳ ESPERANDO RECEPCIÓN DEL CLIENTE'}
                       </Text>
                     </TouchableOpacity>
                   </View>
