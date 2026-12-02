@@ -261,6 +261,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       </SafeAreaView>
     );
   }
+  );
+}
+
     const FRASES_RIDER = [
     {
       texto: 'Cada entrega a tiempo suma puntos, ganancias y clientes felices.',
