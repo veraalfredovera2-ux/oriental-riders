@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, SafeAreaView, View, Text, ScrollView, TouchableOpacity, TextInput, image, Linking, Platform, StatusBar, Modal, Vibration } from 'react-native';
+import { SafeAreaView, View, Text, ScrollView, TouchableOpacity, TextInput, Image, Linking, Platform, StatusBar, Modal, Vibration } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
+
 const SUPABASE_URL = 'https://' + 'pripxtsriyxhafevokjg' + '.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ShY2V3Oh7gB4ZHSBzI5o_Q_GSMxzmds';
 const RIDERS_PROJECT_ID = 'd8ac579b-f688-4459-ba90-641b868c9d79';
@@ -159,7 +160,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       if (!p) throw new Error('No existe un repartidor con ese teléfono.');
       if (String(p.password_hash || '') !== password.trim()) throw new Error('Contraseña incorrecta.');
       setRider(p);
-            setIdxFrase(0);
+            setIdxFrase(Math.floor(Math.random() * 3));
       setMostrarBienvenida(true);
       await AsyncStorage.setItem('session_oriental_rider', JSON.stringify(p));
     } catch (e) {
@@ -258,10 +259,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           </View>
         </ScrollView>
       </SafeAreaView>
-  );
-}
-
-    const FRASES_RIDER = [
+    );
+  }
+  const FRASES_RIDER = [
     {
       texto: 'Cada entrega a tiempo suma puntos, ganancias y clientes felices.',
       destacado: '¡Conduce con precaución y rompe el día!'
@@ -279,92 +279,73 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   if (rider && mostrarBienvenida) {
     const fraseActual = FRASES_RIDER[idxFrase % FRASES_RIDER.length];
     const primerNombre = String(rider.nombre_completo || rider.nombre || 'RIDER').trim().split(' ')[0].toUpperCase();
-        return (
-      <View style={{ flex: 1, backgroundColor: '#070709' }}>
-        <Image source={{ uri: 'https://raw.githubusercontent.com/veraalfredovera2-ux/oriental-riders/main/image_13e496c3.jpg' }} style={[StyleSheet.absoluteFillObject, { width: '100%', height: '100%', opacity: 0.78 }]} resizeMode="cover" />
-        <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(5, 5, 8, 0.38)', paddingTop: Platform.OS === 'android' ? 26 : 0 }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 22 }}>
-            <View style={{ alignItems: 'center' }}>
-              <Image
-                source={LOGO_RIDERS}
-                style={{ width: 126, height: 126, borderRadius: 63, borderWidth: 2.5, borderColor: '#FACC15' }}
-              />
-              <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', fontStyle: 'italic', letterSpacing: 1, marginTop: 6, textShadowColor: '#000', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 }}>
-                El Sazón Oriental
-              </Text>
-              <View style={{ height: 4, width: 115, backgroundColor: '#DC2626', borderRadius: 2, marginTop: 3 }} />
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#09090B', paddingTop: Platform.OS === 'android' ? 28 : 0 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: 20, paddingTop: 22, paddingBottom: 24 }}>
+          <View style={{ alignItems: 'center' }}>
+            <Image source={LOGO_RIDERS} style={{ width: 120, height: 120, borderRadius: 28, borderWidth: 2, borderColor: DORADO }} />
+            <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', letterSpacing: 1.5, marginTop: 10 }}>EL SAZÓN ORIENTAL</Text>
+            <View style={{ height: 3, width: 90, backgroundColor: ROJO, borderRadius: 2, marginTop: 4 }} />
+          </View>
+
+          <View style={{ alignItems: 'center', marginVertical: 12 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: '900', textAlign: 'center', letterSpacing: 0.5 }}>¡BUENA RUTA,</Text>
+            <Text style={{ color: DORADO, fontSize: 34, fontWeight: '900', textAlign: 'center', marginTop: 2 }}>{primerNombre}!</Text>
+            <View style={{ height: 4, width: 130, backgroundColor: ROJO, borderRadius: 2, marginTop: 6 }} />
+          </View>
+
+          <View style={{ backgroundColor: '#141417', borderWidth: 1.5, borderColor: ROJO, borderRadius: 20, padding: 18 }}>
+            <Text style={{ color: '#F3F4F6', fontSize: 15, fontWeight: '700', textAlign: 'center', lineHeight: 22 }}>
+              📣 {fraseActual.texto}
+            </Text>
+            <Text style={{ color: DORADO, fontSize: 16, fontWeight: '900', textAlign: 'center', marginTop: 10 }}>
+              {fraseActual.destacado}
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 14 }}>
+              {[0, 1, 2].map((i) => (
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => setIdxFrase(i)}
+                  style={{ width: i === idxFrase ? 18 : 8, height: 8, borderRadius: 4, backgroundColor: i === idxFrase ? '#EF4444' : '#4B5563' }}
+                />
+              ))}
             </View>
+          </View>
 
-            <View style={{ alignItems: 'flex-end', marginVertical: 10, paddingRight: 4 }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 25, fontWeight: '900', fontStyle: 'italic', letterSpacing: 0.5, textShadowColor: '#000', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 8 }}>
-                ¡BUENA RUTA,
-              </Text>
-              <Text style={{ color: '#FFD700', fontSize: 38, fontWeight: '900', fontStyle: 'italic', lineHeight: 42, textShadowColor: '#000', textShadowOffset: { width: 1, height: 3 }, textShadowRadius: 10 }}>
-                {primerNombre}!
-              </Text>
-              <View style={{ height: 5, width: 155, backgroundColor: '#DC2626', borderRadius: 3, marginTop: 4 }} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 16, paddingHorizontal: 4 }}>
+            <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#1F1215', borderWidth: 1.5, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
+                <Text style={{ fontSize: 20 }}>🪖</Text>
+              </View>
+              <Text style={{ color: '#E5E7EB', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Usa siempre{'\n'}tu casco</Text>
             </View>
-
-            <View style={{ backgroundColor: 'rgba(18, 10, 12, 0.90)', borderWidth: 1.8, borderColor: '#EF4444', borderRadius: 22, padding: 16 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(239, 68, 68, 0.16)', borderWidth: 1.5, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 26 }}>📢</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#FFFFFF', fontSize: 14.5, fontWeight: '700', lineHeight: 20 }}>
-                    {fraseActual.texto}
-                  </Text>
-                  <Text style={{ color: '#FFD700', fontSize: 15.5, fontWeight: '900', fontStyle: 'italic', marginTop: 6, lineHeight: 20 }}>
-                    {fraseActual.destacado}
-                  </Text>
-                </View>
+            <View style={{ width: 1, backgroundColor: '#27272A' }} />
+            <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#1F1215', borderWidth: 1.5, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
+                <Text style={{ fontSize: 20 }}>⏱️</Text>
               </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 7, marginTop: 12 }}>
-                {[0, 1, 2].map((i) => (
-                  <TouchableOpacity
-                    key={i}
-                    onPress={() => setIdxFrase(i)}
-                    style={{ width: i === idxFrase ? 18 : 8, height: 8, borderRadius: 4, backgroundColor: i === idxFrase ? '#EF4444' : '#6B7280' }}
-                  />
-                ))}
-              </View>
+              <Text style={{ color: '#E5E7EB', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Respeta los{'\n'}límites</Text>
             </View>
-
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 14, backgroundColor: 'rgba(9, 9, 12, 0.78)', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 4 }}>
-              <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#140C0E', borderWidth: 2, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
-                  <Text style={{ fontSize: 22 }}>🪖</Text>
-                </View>
-                <Text style={{ color: '#F3F4F6', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Usa siempre{'\n'}tu casco</Text>
+            <View style={{ width: 1, backgroundColor: '#27272A' }} />
+            <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#1F1215', borderWidth: 1.5, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
+                <Text style={{ fontSize: 20 }}>🛡️</Text>
               </View>
-              <View style={{ width: 1, backgroundColor: '#374151' }} />
-              <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#140C0E', borderWidth: 2, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
-                  <Text style={{ fontSize: 22 }}>⏱️</Text>
-                </View>
-                <Text style={{ color: '#F3F4F6', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Respeta los{'\n'}límites de velocidad</Text>
-              </View>
-              <View style={{ width: 1, backgroundColor: '#374151' }} />
-              <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 4 }}>
-                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#140C0E', borderWidth: 2, borderColor: '#EF4444', alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
-                  <Text style={{ fontSize: 22 }}>🛡️</Text>
-                </View>
-                <Text style={{ color: '#F3F4F6', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Tu seguridad{'\n'}es primero</Text>
-              </View>
+              <Text style={{ color: '#E5E7EB', fontSize: 11, fontWeight: '800', textAlign: 'center' }}>Tu seguridad{'\n'}es primero</Text>
             </View>
+          </View>
 
-            <TouchableOpacity
-              style={{ backgroundColor: '#DC2626', borderRadius: 18, paddingVertical: 16, alignItems: 'center', borderWidth: 1.5, borderColor: '#FCA5A5', flexDirection: 'row', justifyContent: 'center', gap: 10 }}
-              onPress={() => setMostrarBienvenida(false)}
-            >
-              <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '900', fontStyle: 'italic', letterSpacing: 0.8 }}>🚀 ¡LISTO PARA RODAR!  ›</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </SafeAreaView>
-      </View>
-  );
-}
-
+          <TouchableOpacity
+            style={{ backgroundColor: ROJO, borderRadius: 16, paddingVertical: 16, alignItems: 'center', borderWidth: 1.5, borderColor: '#F87171' }}
+            onPress={() => setMostrarBienvenida(false)}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900', letterSpacing: 0.8 }}>🚀 ¡LISTO PARA RODAR!  ›</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    );
+                    }
+            
   const disponibles = pedidos.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id);
   const enCurso = pedidos.filter(p => p.rider_id === rider.id && p.estado !== 'Completado' && p.estado !== 'Cancelado');
   const entregados = pedidos.filter(p => p.rider_id === rider.id && p.estado === 'Completado');
@@ -409,178 +390,4 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const infoPeriodo = mapaPeriodos[periodoGanancia] || mapaPeriodos.hoy;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FONDO, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 8 : 10 }}>
-      {modalAviso}
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
-        <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 16, padding: 14, marginBottom: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-              <Image source={LOGO_RIDERS} style={{ width: 42, height: 42, borderRadius: 10 }} />
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: DORADO, fontSize: 16, fontWeight: '900' }} numberOfLines={1}>{rider.nombre_completo}</Text>
-                <Text style={{ color: '#9CA3AF', fontSize: 11 }}>{rider.direccion_predeterminada || 'Turno activo'}</Text>
-              </View>
-            </View>
-            <TouchableOpacity onPress={() => { const n = !sonidoOn; setSonidoOn(n); if (n) sonarAlertaRider(); }} style={{ backgroundColor: sonidoOn ? '#16A34A' : '#374151', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 }}>
-              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 10 }}>{sonidoOn ? '🔔 SONIDO' : '🔕 MUDO'}</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <View style={{ flex: 1, backgroundColor: '#1E1A10', borderWidth: 1, borderColor: DORADO, borderRadius: 12, padding: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#9CA3AF', fontSize: 9, fontWeight: '800', textAlign: 'center' }}>PUNTOS REGALO</Text>
-              <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', marginTop: 2 }}>★ {puntos}</Text>
-            </View>
-            <TouchableOpacity onPress={() => setTab('ganancias')} style={{ flex: 1, backgroundColor: '#0E2417', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 12, padding: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#86EFAC', fontSize: 9, fontWeight: '800', textAlign: 'center' }}>GANANCIAS HOY</Text>
-              <Text style={{ color: '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {ganHoy.toFixed(2)}</Text>
-              <Text style={{ color: '#86EFAC', fontSize: 8, fontWeight: '700', marginTop: 1 }}>Ver historial ▸</Text>
-            </TouchableOpacity>
-            <View style={{ flex: 1, backgroundColor: '#1E1212', borderWidth: 1, borderColor: ROJO, borderRadius: 12, padding: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#9CA3AF', fontSize: 9, fontWeight: '800', textAlign: 'center' }}>EFECTIVO CAJA</Text>
-              <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 5, marginBottom: 14 }}>
-          {[
-            { id: 'disponibles', label: `Listos (${disponibles.length})` },
-            { id: 'en_curso', label: `En ruta (${enCurso.length})` },
-            { id: 'historial', label: `Entregados (${entregados.length})` },
-            { id: 'ganancias', label: '💰 Ganancias' }
-          ].map(t => (
-            <TouchableOpacity key={t.id} onPress={() => setTab(t.id)} style={{ flex: 1, backgroundColor: tab === t.id ? ROJO : TARJETA, borderWidth: 1, borderColor: tab === t.id ? ROJO : BORDE, borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
-              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>{t.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-                {tab === 'ganancias' ? (
-          <View>
-            <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, padding: 14, marginBottom: 12 }}>
-              <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', marginBottom: 10 }}>📊 RESUMEN DE MIS GANANCIAS</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {[
-                  { id: 'hoy', titulo: 'Hoy (se renueva c/día)', monto: ganHoy, cant: listaHoy.length },
-                  { id: 'ayer', titulo: 'Ayer', monto: ganAyer, cant: listaAyer.length },
-                  { id: 'esta_semana', titulo: 'Esta semana', monto: ganEstaSemana, cant: listaEstaSemana.length },
-                  { id: 'semana_pasada', titulo: 'Semana pasada', monto: ganSemanaPasada, cant: listaSemanaPasada.length },
-                  { id: 'este_mes', titulo: 'Este mes', monto: ganEsteMes, cant: listaEsteMes.length },
-                  { id: 'mes_pasado', titulo: 'Mes pasado', monto: ganMesPasado, cant: listaMesPasado.length }
-                ].map(item => (
-                  <TouchableOpacity key={item.id} onPress={() => setPeriodoGanancia(item.id)} style={{ width: '48%', backgroundColor: periodoGanancia === item.id ? '#0E2417' : '#0B0C10', borderWidth: 1.5, borderColor: periodoGanancia === item.id ? '#22C55E' : BORDE, borderRadius: 12, padding: 10 }}>
-                    <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>{item.titulo}</Text>
-                    <Text style={{ color: '#22C55E', fontSize: 18, fontWeight: '900', marginTop: 2 }}>S/ {item.monto.toFixed(2)}</Text>
-                    <Text style={{ color: DORADO, fontSize: 10, fontWeight: '700', marginTop: 2 }}>{item.cant} pedidos</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-
-            <Text style={{ color: DORADO, fontSize: 14, fontWeight: '900', marginBottom: 8 }}>
-              DETALLE: {infoPeriodo.titulo.toUpperCase()} (S/ {infoPeriodo.total.toFixed(2)})
-            </Text>
-            {infoPeriodo.lista.length === 0 ? (
-              <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: '#9CA3AF', fontSize: 13 }}>No tienes ganancias registradas en este periodo.</Text>
-              </View>
-            ) : (
-              infoPeriodo.lista.map(p => (
-                <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: '#16A34A', borderRadius: 12, padding: 12, marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: DORADO, fontWeight: '900', fontSize: 14 }}>{p.numero_pedido}</Text>
-                    <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>{new Date(p.creado_en).toLocaleString()}</Text>
-                    <Text style={{ color: '#E5E7EB', fontSize: 11, marginTop: 2 }}>{p.perfiles?.nombre_completo || 'Cliente'} • {p.metodo_pago}</Text>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 16 }}>+S/ {gananciaPedido(p).toFixed(2)}</Text>
-                    <Text style={{ color: '#86EFAC', fontSize: 10, fontWeight: '700' }}>Ganancia delivery</Text>
-                  </View>
-                </View>
-              ))
-            )}
-          </View>
-        ) : ((tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
-          <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
-            <Text style={{ color: '#9CA3AF', fontSize: 14, textAlign: 'center' }}>
-              {tab === 'disponibles' ? 'No hay pedidos listos en cocina ahora.' : tab === 'en_curso' ? 'No tienes entregas activas en ruta.' : 'Aún no registras entregas completadas.'}
-            </Text>
-          </View>
-        ) : (
-          (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).map(p => {
-            const partesDir = String(p.direccion || '').split('|');
-                 const dirTexto = partesDir.at(0) || 'Dirección GPS';
-                 const matchCoords = dirTexto.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
-                 const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
-                 const linkMaps = matchCoords
-                   ? `https://www.google.com/maps/dir/?api=1&destination={matchCoords[1]},${matchCoords[2]}`
-                   : `https://www.google.com/maps/search/?api=1&query={destinoRuta}`;
-                 const linkWaze = matchCoords
-                   ? `https://www.waze.com/ul?ll={matchCoords[1]},${matchCoords[2]}&navigate=yes`
-                   : `https://www.waze.com/ul?q={destinoRuta}&navigate=yes`;
-                             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
-                 const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}` : '';
-                 return (
-                   
-              <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: tab === 'en_curso' ? DORADO : BORDE, borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <Text style={{ color: DORADO, fontSize: 16, fontWeight: '900' }}>{p.numero_pedido}</Text>
-                  <View style={{ backgroundColor: '#1E293B', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
-                    <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800' }}>{p.estado_rider || p.estado}</Text>
-                  </View>
-                </View>
-                <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '800' }}>Cliente: {p.perfiles?.nombre_completo || 'Cliente'} ({p.perfiles?.telefono || ''})</Text>
-                <Text style={{ color: '#D1D5DB', fontSize: 13, marginTop: 4 }}>Dirección: {p.distrito} - {dirTexto}</Text>
-                <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 4 }}>Pago: {p.metodo_pago} • Total: S/ {Number(p.total).toFixed(2)}</Text>
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <TouchableOpacity style={{ flex: 1, backgroundColor: '#0284C7', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
-                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🗺️ GOOGLE MAPS</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={{ flex: 1, backgroundColor: '#0EA5E9', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
-                        <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🚗 WAZE</Text>
-                      </TouchableOpacity>
-                    
-                  {!!waUrl &&  <TouchableOpacity style={{ flex: 1, backgroundColor: '#128C7E', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(waUrl)}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>💬 WHATSAPP</Text>
-                    </TouchableOpacity>
-                  }
-                </View>
-                {tab === 'disponibles' && (
-                  <TouchableOpacity style={{ backgroundColor: '#16A34A', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 10 }} onPress={() => aceptarPedido(p)} disabled={cargando}>
-                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🛵 PEDIDO RECOGIDO (EN CAMINO)</Text>
-                  </TouchableOpacity>
-                )}
-                {tab === 'en_curso' && (
-                  <View style={{ marginTop: 10, gap: 8 }}>
-                    <TouchableOpacity style={{ backgroundColor: '#D97706', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} onPress={() => avisarEnPuerta(p)} disabled={cargando}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🔔 ESTOY EN LA PUERTA (TIMBRAR)</Text>
-                    </TouchableOpacity>
-                                                              {String(p.metodo_pago || '').toLowerCase().includes('efectivo') ? (
-                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' }}>
-                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 12, letterSpacing: 0.6 }}>💵 COBRAR EN EFECTIVO</Text>
-                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 22, marginTop: 4 }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
-                        </View>
-                      ) : (
-                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 15, paddingHorizontal: 14, alignItems: 'center' }}>
-                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 15 }}>✅ PAGADO EN LÍNEA</Text>
-                        </View>
-                      )}
-                        
-                    <TouchableOpacity style={{ backgroundColor: p.recibido_cliente ? '#16A34A' : '#374151', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} onPress={() => finalizarEntrega(p)} disabled={cargando}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>
-                        {p.recibido_cliente ? '✅ PEDIDO ENTREGADO (+PUNTOS)' : '⏳ ESPERANDO RECEPCIÓN DEL CLIENTE'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            );
-          })
-        ))}
-
-        <TouchableOpacity style={{ backgroundColor: '#1E1E28', borderWidth: 1, borderColor: BORDE, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 10 }} onPress={salir}>
-          <Text style={{ color: '#9CA3AF', fontWeight: '900' }}>Cerrar sesión</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
-);
-}
+    <Safe
