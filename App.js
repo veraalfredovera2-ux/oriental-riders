@@ -281,7 +281,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const primerNombre = String(rider.nombre_completo || rider.nombre || 'RIDER').trim().split(' ')[0].toUpperCase();
         return (
       <View style={{ flex: 1, backgroundColor: '#070709' }}>
-        <Image source={{ uri: 'https://githubusercontent.com' }} style={[StyleSheet.absoluteFillObject, { width: '100%', height: '100%', opacity: 0.78 }]} resizeMode="cover" />
+        <Image source={{ uri: 'https://raw.githubusercontent.com/veraalfredovera2-ux/oriental-riders/main/image_13e496c3.jpg' }} style={[StyleSheet.absoluteFillObject, { width: '100%', height: '100%', opacity: 0.78 }]} resizeMode="cover" />
         <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(5, 5, 8, 0.38)', paddingTop: Platform.OS === 'android' ? 26 : 0 }}>
           <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 14, paddingBottom: 22 }}>
             <View style={{ alignItems: 'center' }}>
