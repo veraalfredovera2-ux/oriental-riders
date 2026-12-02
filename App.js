@@ -11,7 +11,7 @@ const FONDO = '#070709';
 const TARJETA = '#121218';
 const BORDE = '#23232F';
 const LOGO_RIDERS = require('./file_00000000ea0081f48c2e66d2ba5fd06d.png');
-const FONDO_RIDER = require('./fondo-rider.png');
+const FONDO_RIDER = require('./image_13e496c3.jpg');
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
