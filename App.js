@@ -464,6 +464,4 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
-  );
-                  }
-          
+}
