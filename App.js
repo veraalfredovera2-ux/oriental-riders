@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SafeAreaView, View, Text, ScrollView, TouchableOpacity, TextInput, imagen, ImageBackground, Linking, Platform, StatusBar, Modal, Vibration } from 'react-native';
+import StyleSheet, { SafeAreaView, View, Text, ScrollView, TouchableOpacity, TextInput, imagen, ImageBackground, Linking, Platform, StatusBar, Modal, Vibration } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 const SUPABASE_URL = 'https://' + 'pripxtsriyxhafevokjg' + '.supabase.co';
