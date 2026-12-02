@@ -453,9 +453,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                           <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 22, marginTop: 4 }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
                         </View>
                       ) : (
-                        <View style={{ backgroundColor: '#0F291E', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' }}>
-                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 13 }}>✅ PEDIDO PAGADO</Text>
-                          <Text style={{ color: '#A7F3D0', fontWeight: '800', fontSize: 12, marginTop: 2 }}>NO COBRAR NADA</Text>
+                                              ) : (
+                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 15, paddingHorizontal: 14, alignItems: 'center' }}>
+                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 15 }}>✅ PAGADO EN LÍNEA</Text>
                         </View>
                       )}
                         
