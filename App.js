@@ -160,7 +160,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       if (!p) throw new Error('No existe un repartidor con ese teléfono.');
       if (String(p.password_hash || '') !== password.trim()) throw new Error('Contraseña incorrecta.');
       setRider(p);
-            setIdxFrase(0) 
+            setIdxFrase(0); 
       setMostrarBienvenida(true);
       await AsyncStorage.setItem('session_oriental_rider', JSON.stringify(p));
     } catch (e) {
