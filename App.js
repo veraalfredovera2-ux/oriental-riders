@@ -364,9 +364,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           </ScrollView>
         </SafeAreaView>
       </View>
-    );
+  );
+}
 
-            
   const disponibles = pedidos.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id);
   const enCurso = pedidos.filter(p => p.rider_id === rider.id && p.estado !== 'Completado' && p.estado !== 'Cancelado');
   const entregados = pedidos.filter(p => p.rider_id === rider.id && p.estado === 'Completado');
