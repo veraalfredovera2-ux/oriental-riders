@@ -435,7 +435,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   {!!waUrl &&  <TouchableOpacity style={{ flex: 1, backgroundColor: '#128C7E', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(waUrl)}>
                       <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>💬 WHATSAPP</Text>
                     </TouchableOpacity>
-                  )}
+                  }
                 </View>
                 {tab === 'disponibles' && (
                   <TouchableOpacity style={{ backgroundColor: '#16A34A', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 10 }} onPress={() => aceptarPedido(p)} disabled={cargando}>
