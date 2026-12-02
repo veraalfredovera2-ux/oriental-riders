@@ -401,11 +401,19 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         ) : (
           (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).map(p => {
             const partesDir = String(p.direccion || '').split('|');
-            const dirTexto = partesDir.at(0) || 'Dirección GPS';
-            const linkMaps = partesDir.length > 1 ? partesDir.at(1) : `https://google.com{encodeURIComponent(dirTexto + ' ' + (p.distrito || ''))}`;
-            const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
-            const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}?text=${encodeURIComponent(`Hola ${p.perfiles?.nombre_completo || ''}, soy ${rider.nombre_completo} de Oriental Riders. Ya estoy en camino con tu pedido ${p.numero_pedido}.`)}` : '';
-            return (
+                 const dirTexto = partesDir.at(0) || 'Dirección GPS';
+                 const matchCoords = dirTexto.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
+                 const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
+                 const linkMaps = matchCoords
+                   ? `https://www.google.com/maps/dir/?api=1&destination={matchCoords[1]},${matchCoords[2]}`
+                   : `https://www.google.com/maps/search/?api=1&query={destinoRuta}`;
+                 const linkWaze = matchCoords
+                   ? `https://www.waze.com/ul?ll={matchCoords[1]},${matchCoords[2]}&navigate=yes`
+                   : `https://www.waze.com/ul?q={destinoRuta}&navigate=yes`;
+                             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
+                 const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}` : '';
+                 return (
+                   
               <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: tab === 'en_curso' ? DORADO : BORDE, borderRadius: 16, padding: 14, marginBottom: 12 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <Text style={{ color: DORADO, fontSize: 16, fontWeight: '900' }}>{p.numero_pedido}</Text>
@@ -420,8 +428,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   <TouchableOpacity style={{ flex: 1, backgroundColor: '#0284C7', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
                     <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🗺️ GOOGLE MAPS</Text>
                   </TouchableOpacity>
-                  {!!waUrl && (
-                    <TouchableOpacity style={{ flex: 1, backgroundColor: '#128C7E', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(waUrl)}>
+                  <TouchableOpacity style={{ flex: 1, backgroundColor: '#0EA5E9', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
+                        <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🚗 WAZE</Text>
+                      </TouchableOpacity>
+                    
+                  {!!waUrl &&  <TouchableOpacity style={{ flex: 1, backgroundColor: '#128C7E', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(waUrl)}>
                       <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>💬 WHATSAPP</Text>
                     </TouchableOpacity>
                   )}
