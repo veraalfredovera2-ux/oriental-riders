@@ -447,13 +447,15 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <TouchableOpacity style={{ backgroundColor: '#D97706', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} onPress={() => avisarEnPuerta(p)} disabled={cargando}>
                       <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🔔 ESTOY EN LA PUERTA (TIMBRAR)</Text>
                     </TouchableOpacity>
-                                        {String(p.metodo_pago || '').toLowerCase().includes('efectivo') ? (
-                        <View style={{ backgroundColor: '#450A0A', borderWidth: 1.5, borderColor: '#F59E0B', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
-                          <Text style={{ color: '#FDE68A', fontWeight: '900', fontSize: 13 }}>💵 COBRAR EN EFECTIVO: S/ {Number(p.total || 0).toFixed(2)}</Text>
+                                                              {String(p.metodo_pago || '').toLowerCase().includes('efectivo') ? (
+                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' }}>
+                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 12, letterSpacing: 0.6 }}>💵 COBRAR EN EFECTIVO</Text>
+                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 22, marginTop: 4 }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
                         </View>
                       ) : (
-                        <View style={{ backgroundColor: '#052E16', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center' }}>
-                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 13 }}>✅ PEDIDO PAGADO (NO COBRAR NADA)</Text>
+                        <View style={{ backgroundColor: '#0F291E', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' }}>
+                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 13 }}>✅ PEDIDO PAGADO</Text>
+                          <Text style={{ color: '#A7F3D0', fontWeight: '800', fontSize: 12, marginTop: 2 }}>NO COBRAR NADA</Text>
                         </View>
                       )}
                         
