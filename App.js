@@ -286,11 +286,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           resizeMode="cover"
         />
         <SafeAreaView style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 18, paddingBottom: 10 }}>
-          <View style={{ marginTop: '88%', alignItems: 'flex-end', paddingRight: 6 }}>
+          <View style={{ marginTop: '92%', alignItems: 'flex-end', paddingRight: 6 }}>
             <Text
               style={{
                 color: '#FFD700',
-                fontSize: 33,
+                fontSize: 30,
                 fontWeight: '900',
                 fontStyle: 'italic',
                 letterSpacing: 0.5,
