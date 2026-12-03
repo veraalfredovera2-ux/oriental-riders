@@ -280,7 +280,10 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const fraseActual = FRASES_RIDER[idxFrase % FRASES_RIDER.length];
     const primerNombre = String(rider.nombre_completo || rider.nombre || 'RIDER').trim().split(' ')[0].toUpperCase();
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#09090B', paddingTop: Platform.OS === 'android' ? 28 : 0 }}>
+            <View style={{ flex: 1, backgroundColor: '#09090B' }}>
+        <Image source={{ uri: 'https://raw.githubusercontent.com/veraalfredovera2-ux/oriental-riders/main/fondo-rider.png' }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%', opacity: 0.72 }} resizeMode="cover" />
+        <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(9, 9, 11, 0.42)', paddingTop: Platform.OS === 'android' ? 26 : 0 }}>
+    
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', padding: 20, paddingTop: 22, paddingBottom: 24 }}>
           <View style={{ alignItems: 'center' }}>
             <Image source={LOGO_RIDERS} style={{ width: 120, height: 120, borderRadius: 28, borderWidth: 2, borderColor: DORADO }} />
@@ -343,6 +346,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
+</View>
     );
                     }
             
