@@ -412,7 +412,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             { id: 'disponibles', label: `Listos (${disponibles.length})` },
             { id: 'en_curso', label: `En ruta (${enCurso.length})` },
             { id: 'historial', label: `Entregados (${entregados.length})` },
-            { id: 'ganancias', label: '💰 Ganancias' }
+            { id: 'ganancias', label: '💰 Ganancias' },
                      { id: 'caja', label: '💵 Caja' }
           ].map(t => (
             <TouchableOpacity key={t.id} onPress={() => setTab(t.id)} style={{ flex: 1, backgroundColor: tab === t.id ? ROJO : TARJETA, borderWidth: 1, borderColor: tab === t.id ? ROJO : BORDE, borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
