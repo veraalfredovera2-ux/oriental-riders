@@ -330,7 +330,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const enCurso = pedidos.filter(p => p.rider_id === rider.id && p.estado !== 'Completado' && p.estado !== 'Cancelado');
   const entregados = pedidos.filter(p => p.rider_id === rider.id && p.estado === 'Completado');
   const efectivoPorRendir = entregados.filter(p => p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja').reduce((a, p) => a + Number(p.total || 0), 0);
-
+  const pedidosEfectivo = entregados.filter((p) => p.metodo_pago === 'Efectivo');
+  const efectivoDescontado = pedidosEfectivo.filter((p) => p.estado_rider === 'Liquidado en caja').reduce((acc, p) => acc + Number(p.total || 0), 0);
+  const totalCobradoEfectivo = pedidosEfectivo.reduce((acc, p) => acc + Number(p.total || 0), 0);
   const ahoraLima = new Date(Date.now() - 5 * 3600 * 1000);
   const inicioHoyUtc = Date.UTC(ahoraLima.getUTCFullYear(), ahoraLima.getUTCMonth(), ahoraLima.getUTCDate()) + 5 * 3600 * 1000;
   const msDia = 24 * 3600 * 1000;
@@ -396,10 +398,12 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               <Text style={{ color: '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {ganHoy.toFixed(2)}</Text>
               <Text style={{ color: '#86EFAC', fontSize: 8, fontWeight: '700', marginTop: 1 }}>Ver historial ▸</Text>
             </TouchableOpacity>
-            <View style={{ flex: 1, backgroundColor: '#1E1212', borderWidth: 1, borderColor: ROJO, borderRadius: 12, padding: 8, alignItems: 'center' }}>
-              <Text style={{ color: '#9CA3AF', fontSize: 9, fontWeight: '800', textAlign: 'center' }}>EFECTIVO CAJA</Text>
-              <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
-            </View>
+                     <TouchableOpacity onPress={() => setTab('caja')} style={{ flex: 1, backgroundColor: '#1E1212', borderWidth: 1, borderColor: ROJO, borderRadius: 12, padding: 8, alignItems: 'center' }}>
+           <Text style={{ color: '#9CA3AF', fontSize: 9, fontWeight: '800', textAlign: 'center' }}>EFECTIVO CAJA</Text>
+           <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
+           <Text style={{ color: '#FCA5A5', fontSize: 8, fontWeight: '700', marginTop: 1 }}>Ver detalle ›</Text>
+         </TouchableOpacity>
+        
           </View>
         </View>
 
@@ -409,6 +413,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             { id: 'en_curso', label: `En ruta (${enCurso.length})` },
             { id: 'historial', label: `Entregados (${entregados.length})` },
             { id: 'ganancias', label: '💰 Ganancias' }
+                     { id: 'caja', label: '💵 Caja' }
           ].map(t => (
             <TouchableOpacity key={t.id} onPress={() => setTab(t.id)} style={{ flex: 1, backgroundColor: tab === t.id ? ROJO : TARJETA, borderWidth: 1, borderColor: tab === t.id ? ROJO : BORDE, borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
               <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>{t.label}</Text>
@@ -460,6 +465,51 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               ))
             )}
           </View>
+        ) : tab === 'caja' ? (
+          <View>
+            <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: ROJO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
+              <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', marginBottom: 10 }}>💵 CONTROL DE EFECTIVO EN CAJA</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                <Text style={{ color: '#9CA3AF', fontSize: 13 }}>Total cobrado a clientes:</Text>
+                <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>S/ {totalCobradoEfectivo.toFixed(2)}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+                <Text style={{ color: '#86EFAC', fontSize: 13 }}>(-) Ya regresado / descontado en caja:</Text>
+                <Text style={{ color: '#22C55E', fontSize: 13, fontWeight: '900' }}>- S/ {efectivoDescontado.toFixed(2)}</Text>
+              </View>
+              <View style={{ height: 1, backgroundColor: BORDE, marginVertical: 6 }} />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ color: '#FCA5A5', fontSize: 14, fontWeight: '900' }}>PENDIENTE POR ENTREGAR:</Text>
+                <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 18, fontWeight: '900' }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
+              </View>
+            </View>
+
+            <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', marginBottom: 8 }}>DETALLE DE COBROS EN EFECTIVO</Text>
+            {pedidosEfectivo.length === 0 ? (
+              <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 20, alignItems: 'center' }}>
+                <Text style={{ color: '#9CA3AF', fontSize: 14 }}>No tienes cobros en efectivo registrados.</Text>
+              </View>
+            ) : (
+              pedidosEfectivo.map((p) => {
+                const liquidado = p.estado_rider === 'Liquidado en caja';
+                return (
+                  <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: liquidado ? '#16A34A' : ROJO, borderRadius: 12, padding: 12, marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ color: DORADO, fontWeight: '900', fontSize: 14 }}>{p.numero_pedido}</Text>
+                      <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>{new Date(p.created_at).toLocaleString()}</Text>
+                      <Text style={{ color: liquidado ? '#22C55E' : '#FACC15', fontSize: 11, fontWeight: '900', marginTop: 3 }}>
+                        {liquidado ? '✅ DESCONTADO / ENTREGADO EN CAJA' : '⏳ PENDIENTE POR REGRESAR A CAJA'}
+                      </Text>
+                    </View>
+                    <Text style={{ color: liquidado ? '#22C55E' : '#EF4444', fontWeight: '900', fontSize: 16 }}>
+                      {liquidado ? '-' : ''}S/ {Number(p.total || 0).toFixed(2)}
+                    </Text>
+                  </View>
+                );
+              })
+            )}
+          </View>
+          
         ) : ((tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
           <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
             <Text style={{ color: '#9CA3AF', fontSize: 14, textAlign: 'center' }}>
