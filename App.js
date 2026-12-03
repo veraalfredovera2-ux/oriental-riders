@@ -285,12 +285,12 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
           resizeMode="cover"
         />
-        <SafeAreaView style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 18, paddingBottom: 18 }}>
-          <View style={{ marginTop: '76%', alignItems: 'flex-end', paddingRight: 6 }}>
+        <SafeAreaView style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 18, paddingBottom: 10 }}>
+          <View style={{ marginTop: '88%', alignItems: 'flex-end', paddingRight: 6 }}>
             <Text
               style={{
                 color: '#FFD700',
-                fontSize: 36,
+                fontSize: 33,
                 fontWeight: '900',
                 fontStyle: 'italic',
                 letterSpacing: 0.5,
@@ -307,7 +307,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             style={{
               backgroundColor: '#DC2626',
               borderRadius: 18,
-              paddingVertical: 15,
+              paddingVertical: 11,
               alignItems: 'center',
               borderWidth: 1.5,
               borderColor: '#FCA5A5',
