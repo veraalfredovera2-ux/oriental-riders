@@ -131,7 +131,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         api('configuracion_pagos?select=titular&limit=1')
       ]);
       const lista = Array.isArray(peds) ? peds : [];
-      const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id);
+      const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
       if (idsDisponiblesRef.current === null) {
         idsDisponiblesRef.current = new Set(disp.map(d => d.id));
       } else {
@@ -326,7 +326,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     );
 }
             
-  const disponibles = pedidos.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id);
+  const disponibles = pedidos.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
   const enCurso = pedidos.filter(p => p.rider_id === rider.id && p.estado !== 'Completado' && p.estado !== 'Cancelado');
   const entregados = pedidos.filter(p => p.rider_id === rider.id && p.estado === 'Completado');
   const efectivoPorRendir = entregados.filter(p => p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja').reduce((a, p) => a + Number(p.total || 0), 0);
@@ -523,10 +523,10 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                  const matchCoords = dirTexto.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
                  const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
                  const linkMaps = matchCoords
-                   ? `https://www.google.com/maps/dir/?api=1&destination={matchCoords[1]},${matchCoords[2]}`
+                   ? `https://www.google.com/maps/dir/?api=1&destination=${matchCoords[1]},${matchCoords[2]}`
                    : `https://www.google.com/maps/search/?api=1&query={destinoRuta}`;
                  const linkWaze = matchCoords
-                   ? `https://www.waze.com/ul?ll={matchCoords[1]},${matchCoords[2]}&navigate=yes`
+                   ? `https://www.waze.com/ul?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`
                    : `https://www.waze.com/ul?q={destinoRuta}&navigate=yes`;
                              const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
                  const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}` : '';
