@@ -465,50 +465,65 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               ))
             )}
           </View>
-        ) : tab === 'caja' ? (
-          <View>
-            <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: ROJO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
-              <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', marginBottom: 10 }}>💵 CONTROL DE EFECTIVO EN CAJA</Text>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
-                <Text style={{ color: '#9CA3AF', fontSize: 13 }}>Total cobrado a clientes:</Text>
-                <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>S/ {totalCobradoEfectivo.toFixed(2)}</Text>
+                  ) : tab === 'caja' ? (() => {
+          const gruposCaja = pedidosEfectivo.reduce((acc, p) => {
+            const f = p.creado_en ? new Date(p.creado_en).toLocaleDateString('es-PE', { weekday: 'short', day: 'numeric', month: 'long' }) : 'Sin fecha';
+            if (!acc[f]) acc[f] = [];
+            acc[f].push(p);
+            return acc;
+          }, {});
+          return (
+            <View>
+              <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 16, padding: 16, marginBottom: 12 }}>
+                <Text style={{ color: '#9CA3AF', fontSize: 12, fontWeight: '800' }}>Saldo actual por entregar a caja</Text>
+                <Text style={{ color: efectivoPorRendir > 0 ? '#F87171' : '#22C55E', fontSize: 34, fontWeight: '900', marginVertical: 4 }}>
+                  S/ {efectivoPorRendir.toFixed(2)}
+                </Text>
+                <Text style={{ color: '#9CA3AF', fontSize: 11 }}>
+                  Cobrado total: S/ {totalCobradoEfectivo.toFixed(2)} · Ya liquidado: S/ {efectivoDescontado.toFixed(2)}
+                </Text>
               </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
-                <Text style={{ color: '#86EFAC', fontSize: 13 }}>(-) Ya regresado / descontado en caja:</Text>
-                <Text style={{ color: '#22C55E', fontSize: 13, fontWeight: '900' }}>- S/ {efectivoDescontado.toFixed(2)}</Text>
-              </View>
-              <View style={{ height: 1, backgroundColor: BORDE, marginVertical: 6 }} />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ color: '#FCA5A5', fontSize: 14, fontWeight: '900' }}>PENDIENTE POR ENTREGAR:</Text>
-                <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 18, fontWeight: '900' }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
-              </View>
-            </View>
 
-            <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', marginBottom: 8 }}>DETALLE DE COBROS EN EFECTIVO</Text>
-            {pedidosEfectivo.length === 0 ? (
-              <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: '#9CA3AF', fontSize: 14 }}>No tienes cobros en efectivo registrados.</Text>
-              </View>
-            ) : (
-              pedidosEfectivo.map((p) => {
-                const liquidado = p.estado_rider === 'Liquidado en caja';
-                return (
-                  <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: liquidado ? '#16A34A' : ROJO, borderRadius: 12, padding: 12, marginBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ color: DORADO, fontWeight: '900', fontSize: 14 }}>{p.numero_pedido}</Text>
-                      <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>{new Date(p.created_at).toLocaleString()}</Text>
-                      <Text style={{ color: liquidado ? '#22C55E' : '#FACC15', fontSize: 11, fontWeight: '900', marginTop: 3 }}>
-                        {liquidado ? '✅ DESCONTADO / ENTREGADO EN CAJA' : '⏳ PENDIENTE POR REGRESAR A CAJA'}
-                      </Text>
+              <Text style={{ color: DORADO, fontSize: 14, fontWeight: '900', marginBottom: 8 }}>TRANSACCIONES EN EFECTIVO ({pedidosEfectivo.length})</Text>
+
+              {Object.keys(gruposCaja).length === 0 ? (
+                <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 16 }}>
+                  <Text style={{ color: '#9CA3AF', fontSize: 14 }}>No tienes cobros en efectivo registrados.</Text>
+                </View>
+              ) : (
+                Object.entries(gruposCaja).map(([fecha, listaDia]) => {
+                  const pendienteDia = listaDia.filter(p => p.estado_rider !== 'Liquidado en caja').reduce((acc, p) => acc + Number(p.total || 0), 0);
+                  return (
+                    <View key={fecha} style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 14, marginBottom: 10 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900', marginBottom: 6, textTransform: 'capitalize' }}>{fecha}</Text>
+                      <View style={{ backgroundColor: '#1F2937', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
+                        <Text style={{ color: '#D1D5DB', fontSize: 12, fontWeight: '700' }}>Total de efectivo pendiente</Text>
+                        <Text style={{ color: pendienteDia > 0 ? '#F87171' : '#22C55E', fontSize: 12, fontWeight: '900' }}>S/ {pendienteDia.toFixed(2)}</Text>
+                      </View>
+                      {listaDia.map((p, idx) => {
+                        const liquidado = p.estado_rider === 'Liquidado en caja';
+                        return (
+                          <View key={p.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#1F2937' }}>
+                            <View style={{ flex: 1, paddingRight: 8 }}>
+                              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800' }}>{liquidado ? '✅ Liquidado en caja' : '⏳ Por entregar a caja'}</Text>
+                              <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 2 }}>
+                                {p.creado_en ? new Date(p.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : ''} · {p.numero_pedido}
+                              </Text>
+                            </View>
+                            <Text style={{ color: liquidado ? '#22C55E' : DORADO, fontSize: 15, fontWeight: '900' }}>
+                              {liquidado ? '✓ ' : ''}S/ {Number(p.total || 0).toFixed(2)}
+                            </Text>
+                          </View>
+                        );
+                      })}
                     </View>
-                    <Text style={{ color: liquidado ? '#22C55E' : '#EF4444', fontWeight: '900', fontSize: 16 }}>
-                      {liquidado ? '-' : ''}S/ {Number(p.total || 0).toFixed(2)}
-                    </Text>
-                  </View>
-                );
-              })
-            )}
-          </View>
+                  );
+                })
+              )}
+            </View>
+          );
+        })() : (
+                
           
         ) : ((tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
           <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
