@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "477399135070",
+    "project_id": "club-sazon",
+    "storage_bucket": "club-sazon.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477399135070:android:02c4a1defb4affc4fc95cf",
+        "android_client_info": {
+          "package_name": "com.elsazonoriental.clubsazon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZXi8zb1oFq5dmps2n9j0MlqGRtjMTlgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477399135070:android:6edac86d59f79c4afc95cf",
+        "android_client_info": {
+          "package_name": "com.elsazonoriental.riders"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZXi8zb1oFq5dmps2n9j0MlqGRtjMTlgE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
