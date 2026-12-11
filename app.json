@@ -4,17 +4,18 @@
     "slug": "oriental-riders",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./file_00000000ea0081f48c2e66d2ba5fd06d.png",
+    "icon": "./file_00000000eed061f48e2e6d2be5f006d.png",
     "splash": {
-      "image": "./file_00000000ea0081f48c2e66d2ba5fd06d.png",
+      "image": "./file_00000000eed061f48e2e6d2be5f006d.png",
       "resizeMode": "contain",
       "backgroundColor": "#070709"
     },
     "android": {
       "package": "com.elsazonoriental.riders",
       "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "foregroundImage": "./file_00000000ea0081f48c2e66d2ba5fd06d.png",
+        "foregroundImage": "./file_00000000eed061f48e2e6d2be5f006d.png",
         "backgroundColor": "#070709"
       },
       "permissions": [
@@ -25,8 +26,18 @@
         "ACCESS_COARSE_LOCATION"
       ]
     },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "icon": "./file_00000000eed061f48e2e6d2be5f006d.png",
+          "color": "#E50914",
+          "defaultChannel": "pedidos-sazon"
+        }
+      ]
+    ],
     "web": {
-      "favicon": "./file_00000000ea0081f48c2e66d2ba5fd06d.png"
+      "favicon": "./file_00000000eed061f48e2e6d2be5f006d.png"
     }
   }
 }
