@@ -108,7 +108,8 @@ export default function App() {
 const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [mostrarBienvenida, setMostrarBienvenida] = useState(false);
   const [idxFrase, setIdxFrase] = useState(0);
-  
+    const [detallesAbiertos, setDetallesAbiertos] = useState({});
+
   useEffect(() => {
     AsyncStorage.getItem('session_oriental_rider').then(s => {
       if (s) setRider(JSON.parse(s));
@@ -530,68 +531,111 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             </Text>
           </View>
         ) : (
-          (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).map(p => {
+                    (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).map(p => {
             const partesDir = String(p.direccion || '').split('|');
-                 const dirTexto = partesDir.at(0) || 'Dirección GPS';
-                 const matchCoords = dirTexto.match(/\((-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\)/);
-                 const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
-                 const linkMaps = matchCoords
-                   ? `https://www.google.com/maps/dir/?api=1&destination=${matchCoords[1]},${matchCoords[2]}`
-                   : `https://www.google.com/maps/search/?api=1&query={destinoRuta}`;
-                 const linkWaze = matchCoords
-                   ? `https://www.waze.com/ul?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`
-                   : `https://www.waze.com/ul?q={destinoRuta}&navigate=yes`;
-                             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
-                 const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}` : '';
-                 return (
-                   
-              <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: tab === 'en_curso' ? DORADO : BORDE, borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <Text style={{ color: DORADO, fontSize: 16, fontWeight: '900' }}>{p.numero_pedido}</Text>
-                  <View style={{ backgroundColor: '#1E293B', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 }}>
-                    <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '800' }}>{p.estado_rider || p.estado}</Text>
-                  </View>
-                </View>
-                <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '800' }}>Cliente: {p.perfiles?.nombre_completo || 'Cliente'} ({p.perfiles?.telefono || ''})</Text>
-                <Text style={{ color: '#D1D5DB', fontSize: 13, marginTop: 4 }}>Dirección: {p.distrito} - {dirTexto}</Text>
-                <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 4 }}>Pago: {p.metodo_pago} • Total: S/ {Number(p.total).toFixed(2)}</Text>
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <TouchableOpacity style={{ flex: 1, backgroundColor: '#0284C7', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
-                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🗺️ GOOGLE MAPS</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={{ flex: 1, backgroundColor: '#0EA5E9', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
-                        <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>🚗 WAZE</Text>
+            const dirTexto = (partesDir[0] || 'Dirección GPS').trim();
+            const notaDir = partesDir.slice(1).join(' · ').trim();
+            const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+            const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
+            const linkMaps = matchCoords ? `https://google.com{matchCoords[1]},${matchCoords[2]}` : `https://google.com{destinoRuta}`;
+            const linkWaze = matchCoords ? `https://waze.com{matchCoords[1]},${matchCoords[2]}&navigate=yes` : `https://waze.com{destinoRuta}&navigate=yes`;
+            const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
+            const waUrl = telCli ? `https://wa.me{telCli.length === 9 ? '51' + telCli : telCli}` : '';
+            const primerNombreCli = String(p.perfiles?.nombre_completo || 'Cliente').trim().split(/\s+/)[0];
+            const itemsPed = Array.isArray(p.pedido_detalles) ? p.pedido_detalles : [];
+            const abierto = Boolean(detallesAbiertos[p.id]);
+            const esEfectivo = String(p.metodo_pago || '').toLowerCase().includes('efectivo');
+            return (
+              <View key={p.id} style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: tab === 'en_curso' ? DORADO : BORDE, borderRadius: 20, padding: 16, marginBottom: 14 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <Text style={{ color: '#FFFFFF', fontSize: 19, fontWeight: '900', flex: 1, paddingRight: 10 }} numberOfLines={1}>{primerNombreCli}</Text>
+                  {tab !== 'historial' && telCli ? (
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      <TouchableOpacity style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0F2417', borderWidth: 1.5, borderColor: '#22C55E', alignItems: 'center', justifyContent: 'center' }} onPress={() => Linking.openURL(`tel:${telCli}`)}>
+                        <Text style={{ fontSize: 17 }}>📞</Text>
                       </TouchableOpacity>
-                    
-                  {!!waUrl &&  <TouchableOpacity style={{ flex: 1, backgroundColor: '#128C7E', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(waUrl)}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>💬 WHATSAPP</Text>
-                    </TouchableOpacity>
-                  }
+                      <TouchableOpacity style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#0F2417', borderWidth: 1.5, borderColor: '#22C55E', alignItems: 'center', justifyContent: 'center' }} onPress={() => Linking.openURL(waUrl)}>
+                        <Text style={{ fontSize: 17 }}>💬</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View style={{ backgroundColor: '#1E293B', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 }}>
+                      <Text style={{ color: '#93C5FD', fontSize: 11, fontWeight: '900' }}>{p.estado_rider || p.estado}</Text>
+                    </View>
+                  )}
                 </View>
+
+                <Text style={{ color: '#E5E7EB', fontSize: 13, fontWeight: '600' }}>{p.distrito ? `${p.distrito} · ` : ''}{dirTexto}</Text>
+                {!!notaDir && <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 4 }}>{notaDir}</Text>}
+
+                <View style={{ borderTopWidth: 1, borderTopColor: BORDE, marginTop: 12, paddingTop: 12 }}>
+                  <Text style={{ color: '#FFFFFF', fontSize: 21, fontWeight: '900', letterSpacing: 0.5 }}>{p.numero_pedido}</Text>
+                  <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 3 }}>#{p.id} · {primerNombreCli}</Text>
+                </View>
+
+                <TouchableOpacity
+                  style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', marginTop: 8, paddingVertical: 4 }}
+                  onPress={() => setDetallesAbiertos(prev => ({ ...prev, [p.id]: !prev[p.id] }))}
+                >
+                  <Text style={{ color: '#22C55E', fontSize: 13, fontWeight: '900' }}>
+                    {itemsPed.length} {itemsPed.length === 1 ? 'producto' : 'productos'} {abierto ? '▲' : '▼'}
+                  </Text>
+                </TouchableOpacity>
+                {abierto && (
+                  <View style={{ backgroundColor: '#0B0C10', borderRadius: 12, padding: 10, marginTop: 4, borderWidth: 1, borderColor: BORDE }}>
+                    {itemsPed.length === 0 ? (
+                      <Text style={{ color: '#9CA3AF', fontSize: 12 }}>Sin detalle de ítems registrado.</Text>
+                    ) : itemsPed.map((it, idx) => (
+                      <Text key={it.id || idx} style={{ color: '#E5E7EB', fontSize: 12, marginBottom: idx === itemsPed.length - 1 ? 0 : 4 }}>
+                        • {it.cantidad || 1}x {it.nombre_producto || it.producto_nombre || it.nombre || 'Producto'}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+                <View style={{ borderTopWidth: 1, borderTopColor: BORDE, marginTop: 10, paddingTop: 12 }}>
+                  <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>Pago</Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                    <Text style={{ color: '#E5E7EB', fontSize: 13 }}>{esEfectivo ? 'Cobro en efectivo' : `Pagado (${p.metodo_pago || 'En línea'})`}</Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
+                  </View>
+                  {esEfectivo && (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, backgroundColor: '#14241B', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#22C55E' }}>
+                      <Text style={{ fontSize: 18 }}>✅</Text>
+                      <View>
+                        <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '900' }}>Pago total · Cobra en efectivo</Text>
+                        <Text style={{ color: DORADO, fontSize: 20, fontWeight: '900', marginTop: 1 }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+
+                {tab !== 'historial' && (
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+                    <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🗺️ GOOGLE MAPS</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🧭 WAZE</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
                 {tab === 'disponibles' && (
-                  <TouchableOpacity style={{ backgroundColor: '#16A34A', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginTop: 10 }} onPress={() => aceptarPedido(p)} disabled={cargando}>
-                    <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🛵 PEDIDO RECOGIDO (EN CAMINO)</Text>
+                  <TouchableOpacity style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 12 }} onPress={() => aceptarPedido(p)}>
+                    <Text style={{ color: '#000000', fontSize: 14, fontWeight: '900' }}>Pedido recogido (En camino)</Text>
                   </TouchableOpacity>
                 )}
                 {tab === 'en_curso' && (
-                  <View style={{ marginTop: 10, gap: 8 }}>
-                    <TouchableOpacity style={{ backgroundColor: '#D97706', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} onPress={() => avisarEnPuerta(p)} disabled={cargando}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>🔔 ESTOY EN LA PUERTA (TIMBRAR)</Text>
+                  <View style={{ gap: 8, marginTop: 12 }}>
+                    <TouchableOpacity style={{ backgroundColor: '#D97706', borderRadius: 999, paddingVertical: 12, alignItems: 'center' }} onPress={() => avisarEnPuerta(p)}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>🔔 Estoy en la puerta (Timbrar)</Text>
                     </TouchableOpacity>
-                                                              {String(p.metodo_pago || '').toLowerCase().includes('efectivo') ? (
-                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' }}>
-                          <Text style={{ color: '#86EFAC', fontWeight: '900', fontSize: 12, letterSpacing: 0.6 }}>💵 COBRAR EN EFECTIVO</Text>
-                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 22, marginTop: 4 }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
-                        </View>
-                      ) : (
-                        <View style={{ backgroundColor: '#14241B', borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, paddingVertical: 15, paddingHorizontal: 14, alignItems: 'center' }}>
-                          <Text style={{ color: '#22C55E', fontWeight: '900', fontSize: 15 }}>✅ PAGADO EN LÍNEA</Text>
-                        </View>
-                      )}
-                        
-                    <TouchableOpacity style={{ backgroundColor: p.recibido_cliente ? '#16A34A' : '#374151', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }} onPress={() => finalizarEntrega(p)} disabled={cargando}>
-                      <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 13 }}>
-                        {p.recibido_cliente ? '✅ PEDIDO ENTREGADO (+PUNTOS)' : '⏳ ESPERANDO RECEPCIÓN DEL CLIENTE'}
+                    <TouchableOpacity
+                      style={{ backgroundColor: p.recibido_cliente ? '#FFFFFF' : '#374151', borderRadius: 999, paddingVertical: 14, alignItems: 'center' }}
+                      onPress={() => finalizarEntrega(p)}
+                    >
+                      <Text style={{ color: p.recibido_cliente ? '#000000' : '#E5E7EB', fontSize: 14, fontWeight: '900' }}>
+                        {p.recibido_cliente ? 'Confirmar entrega' : 'Esperando recepción del cliente'}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -599,12 +643,4 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               </View>
             );
           })
-        ))}
 
-        <TouchableOpacity style={{ backgroundColor: '#1E1E28', borderWidth: 1, borderColor: BORDE, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 10 }} onPress={salir}>
-          <Text style={{ color: '#9CA3AF', fontWeight: '900' }}>Cerrar sesión</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </SafeAreaView>
-);
-          }
