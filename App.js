@@ -570,7 +570,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 
                 <View style={{ borderTopWidth: 1, borderTopColor: BORDE, marginTop: 12, paddingTop: 12 }}>
                   <Text style={{ color: '#FFFFFF', fontSize: 21, fontWeight: '900', letterSpacing: 0.5 }}>{p.numero_pedido}</Text>
-                  <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 3 }}>#{p.id} · {primerNombreCli}</Text>
+                  <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 3 }}>{primerNombreCli}</Text>
                 </View>
 
                 <TouchableOpacity
@@ -615,7 +615,15 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                       <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🗺️ GOOGLE MAPS</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
-                      <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🧭 WAZE</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+  <Image
+    source={{ uri: 'https://icons8.com' }}
+    style={{ width: 16, height: 16 }}
+    resizeMode="contain"
+  />
+  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>WAZE</Text>
+</View>
+
                     </TouchableOpacity>
                   </View>
                 )}
