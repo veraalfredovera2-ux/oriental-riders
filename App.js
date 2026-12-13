@@ -643,4 +643,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               </View>
             );
           })
+        )}
+
+        <TouchableOpacity style={{ backgroundColor: '#1F1E28', borderWidth: 1, borderColor: BORDE, borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 10 }} onPress={salir}>
+          <Text style={{ color: '#9CA3AF', fontWeight: '900' }}>Cerrar sesión</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
 
