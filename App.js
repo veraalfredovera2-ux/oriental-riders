@@ -614,19 +614,24 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
                       <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🗺️ GOOGLE MAPS</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkWaze)}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-  <Image
-    source={{ uri: 'https://icons8.com' }}
-    style={{ width: 16, height: 16 }}
-    resizeMode="contain"
-  />
-  <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>WAZE</Text>
+                    <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }} onPress={() => Linking.openURL(`https://waze.com{lat},${lng}&navigate=yes`)}>
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+    <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: '#33CCFF', alignItems: 'center', justifyContent: 'center' }}>
+  <View style={{ width: 12, height: 10, borderRadius: 6, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#000000', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ flexDirection: 'row', gap: 3 }}>
+      <View style={{ width: 2, height: 2, borderRadius: 1, backgroundColor: '#000000' }} />
+      <View style={{ width: 2, height: 2, borderRadius: 1, backgroundColor: '#000000' }} />
+    </View>
+  </View>
+  <View style={{ flexDirection: 'row', gap: 3, marginTop: -2 }}>
+    <View style={{ width: 3.5, height: 3.5, borderRadius: 2, backgroundColor: '#000000' }} />
+    <View style={{ width: 3.5, height: 3.5, borderRadius: 2, backgroundColor: '#000000' }} />
+  </View>
 </View>
 
-                    </TouchableOpacity>
-                  </View>
-                )}
+    <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>WAZE</Text>
+  </View>
+</TouchableOpacity>
 
                 {tab === 'disponibles' && (
                   <TouchableOpacity style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 12 }} onPress={() => aceptarPedido(p)}>
