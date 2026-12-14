@@ -619,7 +619,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   onPress={() => {
     const dest = (p.latitud && p.longitud) ? (p.latitud + ',' + p.longitud) : encodeURIComponent(p.direccion || '');
     const tipo = (p.latitud && p.longitud) ? 'll=' : 'q=';
-    Linking.openURL('https://waze.com?' + tipo + dest + '&navigate=yes');
+    Linking.openURL('waze://?' + tipo + dest + '&navigate=yes');
   }}
 >
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
