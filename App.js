@@ -633,6 +633,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   </View>
 </TouchableOpacity>
 </View>
+)}
                 {tab === 'disponibles' && (
                   <TouchableOpacity style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 12 }} onPress={() => aceptarPedido(p)}>
                     <Text style={{ color: '#000000', fontSize: 14, fontWeight: '900' }}>Pedido recogido (En camino)</Text>
