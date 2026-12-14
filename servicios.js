@@ -41,17 +41,20 @@ export async function ingresarRider(arg1, arg2) {
 }
 
 export async function obtenerPedidosRider(riderId) {
-  const [misPeds, libres, perfs] = await Promise.all([
-    apiRest(`pedidos?select=*,perfiles(nombre_completo,telefono)&rider_id=eq.${riderId}&order=creado_en.desc`),
-    apiRest(`pedidos?select=*,perfiles(nombre_completo,telefono)&tipo_entrega=eq.DELIVERY&estado=eq.Listo&rider_id=is.null&order=creado_en.desc`),
-    apiRest(`perfiles?select=*&id=eq.${riderId}&limit=1`)
+  const [misPeds, libres, perfs, sucs] = await Promise.all([
+    apiRest(`pedidos?select=*,perfiles(nombre_completo)&rider_id=eq.${riderId}&order=creado_en.desc`),
+    apiRest(`pedidos?select=*,perfiles(nombre_completo)&tipo_entrega=eq.DELIVERY&estado=eq.Listo&rider_id=is.null&order=creado_en.asc`),
+    apiRest(`perfiles?select=*&id=eq.${riderId}&limit=1`),
+    apiRest(`sucursales?select=id,nombre,telefono_whatsapp`),
   ]);
   return {
     pedidos: Array.isArray(misPeds) ? misPeds : [],
     disponibles: Array.isArray(libres) ? libres : [],
-    perfil: Array.isArray(perfs) && perfs.length > 0 ? perfs.at(0) : null
+    perfil: Array.isArray(perfs) && perfs.length > 0 ? perfs[0] : null,
+    sucursales: Array.isArray(sucs) ? sucs : [],
   };
 }
+
 
 export async function aceptarPedidoDisponibleRider(pedidoId, rider) {
   const actualizado = await apiRest(`pedidos?id=eq.${pedidoId}&rider_id=is.null`, 'PATCH', {
@@ -78,5 +81,18 @@ export async function completarEntregaRider(ped) {
   await apiRest(`pedidos?id=eq.${ped.id}`, 'PATCH', {
     estado: 'Completado',
     estado_rider: 'Entregado'
+  });
+}
+export async function cargarMensajesPedido(pedidoId) {
+  const res = await apiRest(`mensajes_pedido?pedido_id=eq.${pedidoId}&select=*&order=creado_en.asc`);
+  return Array.isArray(res) ? res : [];
+}
+
+export async function enviarMensajePedido(pedidoId, emisor, texto, fotoUrl = '') {
+  return apiRest('mensajes_pedido', 'POST', {
+    pedido_id: pedidoId,
+    emisor: String(emisor || 'rider'),
+    texto: String(texto || '').trim(),
+    foto_url: String(fotoUrl || '').trim(),
   });
 }
