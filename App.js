@@ -614,7 +614,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }} onPress={() => Linking.openURL(linkMaps)}>
                       <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>🗺️ GOOGLE MAPS</Text>
                     </TouchableOpacity>
-        <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }} onPress={() => { const q = (linkMaps.split('q=')[1] || ''); Linking.openURL(q ? 'https://' + 'https://waze.com' + 'ul?ll=' + q + '&navigate=yes' : linkMaps); }}>
+        <TouchableOpacity style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }} onPress={() => { const dest = (p.latitud && p.longitud) ? `${p.latitud},${p.longitud}` : encodeURIComponent(p.direccion || ''); Linking.openURL(p.latitud && p.longitud ? `https://waze.com{dest}&navigate=yes` : `https://waze.com{dest}&navigate=yes`); }}>
                   
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
     <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: '#33CCFF', alignItems: 'center', justifyContent: 'center' }}>
