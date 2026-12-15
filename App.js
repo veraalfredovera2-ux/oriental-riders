@@ -650,7 +650,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                           </View>
                         );
                       })}
-                    </view>
+                    </View>
                   );
                 })
               )}
