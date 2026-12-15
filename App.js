@@ -109,7 +109,12 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [mostrarBienvenida, setMostrarBienvenida] = useState(false);
   const [idxFrase, setIdxFrase] = useState(0);
     const [detallesAbiertos, setDetallesAbiertos] = useState({});
-
+  const [sucursalesLista, setSucursalesLista] = useState([]);
+  const [chatPedidoActivo, setChatPedidoActivo] = useState(null);
+  const [mensajesChat, setMensajesChat] = useState([]);
+  const [textoChat, setTextoChat] = useState('');
+  const [enviandoChat, setEnviandoChat] = useState(false);
+  
   useEffect(() => {
     AsyncStorage.getItem('session_oriental_rider').then(s => {
       if (s) setRider(JSON.parse(s));
@@ -122,15 +127,20 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     cargarTodo();
     const t = setInterval(cargarTodo, 2000);
     return () => clearInterval(t);
-  }, [rider?.id]);
+    }, [rider?.id, chatPedidoActivo?.id]);
 
   async function cargarTodo() {
     try {
-      const [peds, perfs, cfg] = await Promise.all([
-        api('pedidos?select=*,perfiles(nombre_completo,telefono),pedido_detalles(*)&order=creado_en.desc&limit=120'),
+      const [peds, perfs, cfg, sucs, msgs] = await Promise.all([
+        api(`pedidos?select=*,perfiles(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos&id=eq.${rider.id}&limit=1`),
-        api('configuracion_pagos?select=titular&limit=1')
+        api(`configuracion_pagos?select=titulo&limit=1`),
+        api(`sucursales?select=id,nombre,telefono_whatsapp`),
+        chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
       ]);
+      if (Array.isArray(sucs)) setSucursalesLista(sucs);
+      if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
+
       const lista = Array.isArray(peds) ? peds : [];
       const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
       if (idsDisponiblesRef.current === null) {
@@ -406,21 +416,148 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
          </TouchableOpacity>
         
           </View>
-        </View>
+                   </View>
+                  ) : (
+                    enCurso.map(p => {
+                      const cli = (p.perfiles?.nombre_completo || 'Cliente').trim();
+                      return (
+                        <TouchableOpacity
+                          key={p.id}
+                          onPress={async () => {
+                            setChatPedidoActivo(p);
+                            setMensajesChat([]);
+                            const resM = await api(`mensajes_pedido?pedido_id=eq.${p.id}&select=*&order=creado_en.asc`);
+                            if (Array.isArray(resM)) setMensajesChat(resM);
+                          }}
+                          style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                        >
+                          <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: '#22C55E', alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 18 }}>💬</Text>
+                {tab === 'chats' && (() => {
+          const sucPedido = chatPedidoActivo ? (sucursalesLista.find(s => Number(s.id) === Number(chatPedidoActivo.sucursal_id || 1)) || sucursalesLista[0]) : null;
+          const telLocal = String(sucPedido?.telefono_whatsapp || '').replace(/\D/g, '');
+          const enviarMsg = async (txtEnviar) => {
+            const limpio = String(txtEnviar || '').trim();
+            if (!limpio || !chatPedidoActivo || enviandoChat) return;
+            setEnviandoChat(true);
+            try {
+              await api('mensajes_pedido', 'POST', { pedido_id: String(chatPedidoActivo.id), emisor: 'rider', texto: limpio });
+              setTextoChat('');
+              const resM = await api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`);
+              if (Array.isArray(resM)) setMensajesChat(resM);
+            } catch (e) {}
+            setEnviandoChat(false);
+          };
+          return (
+            <View>
+              {!chatPedidoActivo ? (
+                <View>
+                  <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginBottom: 12 }}>💬 Chats del cliente</Text>
+                  {enCurso.length === 0 ? (
+                    <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 18, alignItems: 'center' }}>
+                      <Text style={{ color: '#9CA3AF', fontSize: 13 }}>No tienes pedidos en curso con chat activo.</Text>
+                    </View>
+                  ) : (
+                    enCurso.map(p => {
+                      const cli = (p.perfiles?.nombre_completo || 'Cliente').trim();
+                      return (
+                        <TouchableOpacity
+                          key={p.id}
+                          onPress={async () => {
+                            setChatPedidoActivo(p);
+                            setMensajesChat([]);
+                            const resM = await api(`mensajes_pedido?pedido_id=eq.${p.id}&select=*&order=creado_en.asc`);
+                            if (Array.isArray(resM)) setMensajesChat(resM);
+                          }}
+                          style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                        >
+                          <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: '#22C55E', alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 18 }}>💬</Text>
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>🧾 {p.numero_pedido}</Text>
+                            <Text style={{ color: '#E5E7EB', fontSize: 13, fontWeight: '700', marginTop: 2 }}>👤 {cli}</Text>
+                            <Text style={{ color: '#22C55E', fontSize: 11, fontWeight: '900', marginTop: 3 }}>✓ PARA ENTREGAR · {p.estado}</Text>
+                          </View>
+                          <Text style={{ color: DORADO, fontSize: 18, fontWeight: '900' }}>›</Text>
+                        </TouchableOpacity>
+                      );
+                    })
+                  )}
+                </View>
+              ) : (
+                                <View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                    <TouchableOpacity onPress={() => setChatPedidoActivo(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900' }}>←</Text>
+                      <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>{chatPedidoActivo.perfiles?.nombre_completo || 'Cliente'}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (!telLocal) return setAviso({ t: 'Sin teléfono', m: 'El local no tiene teléfono configurado.' });
+                        Linking.openURL(`tel:${telLocal}`);
+                      }}
+                      style={{ backgroundColor: '#1F2937', borderWidth: 1, borderColor: '#22C55E', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 5 }}
+                    >
+                      <Text style={{ fontSize: 14 }}>📞</Text>
+                      <Text style={{ color: '#22C55E', fontSize: 11, fontWeight: '900' }}>Llamar al local</Text>
+                    </TouchableOpacity>
+                  </View>
 
-        <View style={{ flexDirection: 'row', gap: 5, marginBottom: 14 }}>
-          {[
-            { id: 'disponibles', label: `Listos (${disponibles.length})` },
-            { id: 'en_curso', label: `En ruta (${enCurso.length})` },
-            { id: 'historial', label: `Entregados (${entregados.length})` },
-            { id: 'ganancias', label: '💰 Ganancias' },
-                     { id: 'caja', label: '💵 Caja' }
-          ].map(t => (
-            <TouchableOpacity key={t.id} onPress={() => setTab(t.id)} style={{ flex: 1, backgroundColor: tab === t.id ? ROJO : TARJETA, borderWidth: 1, borderColor: tab === t.id ? ROJO : BORDE, borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
-              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>{t.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+                  <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 12, marginBottom: 10 }}>
+                    <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '800' }}>📍 {chatPedidoActivo.direccion || 'Sin dirección'}</Text>
+                    {!!chatPedidoActivo.referencia && <Text style={{ color: '#9CA3AF', fontSize: 12, marginTop: 2 }}>{chatPedidoActivo.referencia}</Text>}
+                    <Text style={{ color: DORADO, fontSize: 12, fontWeight: '900', marginTop: 4 }}>🧾 {chatPedidoActivo.numero_pedido}</Text>
+                  </View>
+
+                  <View style={{ backgroundColor: '#0E0F13', borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 12, minHeight: 210, marginBottom: 10 }}>
+                    {mensajesChat.length === 0 ? (
+                      <Text style={{ color: '#6B7280', fontSize: 12, textAlign: 'center', marginTop: 70 }}>Envía un mensaje rápido al cliente sin exponer datos personales.</Text>
+                    ) : (
+                      mensajesChat.map(m => {
+                        const esRider = m.emisor === 'rider';
+                        return (
+                          <View key={m.id} style={{ alignSelf: esRider ? 'flex-end' : 'flex-start', backgroundColor: esRider ? '#166534' : '#1F2937', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8, maxWidth: '82%' }}>
+                            <Text style={{ color: '#FFFFFF', fontSize: 13 }}>{m.texto}</Text>
+                            <Text style={{ color: '#D1D5DB', fontSize: 9, marginTop: 3, textAlign: 'right' }}>
+                              {m.creado_en ? new Date(m.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : ''}
+                            </Text>
+                          </View>
+                        );
+                      })
+                    )}
+                  </View>
+
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }}>
+                    <View style={{ flexDirection: 'row', gap: 6 }}>
+                      {['En camino', 'OK', 'Estoy aquí', 'Llegué'].map(rap => (
+                        <TouchableOpacity key={rap} onPress={() => enviarMsg(rap)} style={{ backgroundColor: '#1F2937', borderWidth: 1, borderColor: '#22C55E', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+                          <Text style={{ color: '#22C55E', fontSize: 12, fontWeight: '900' }}>{rap}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </ScrollView>
+
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+                    <TextInput
+                      value={textoChat}
+                      onChangeText={setTextoChat}
+                      placeholder="Escribe un mensaje..."
+                      placeholderTextColor="#6B7280"
+                      style={{ flex: 1, backgroundColor: TARJETA, borderWidth: 1, borderColor: '#22C55E', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, color: '#FFFFFF', fontSize: 13 }}
+                    />
+                    <TouchableOpacity onPress={() => enviarMsg(textoChat)} style={{ backgroundColor: '#22C55E', width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ color: '#000000', fontSize: 16, fontWeight: '900' }}>➤</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+                            </View>
+              )}
+            </View>
+          );
+        })()}
+          
                 {tab === 'ganancias' ? (
           <View>
             <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, padding: 14, marginBottom: 12 }}>
