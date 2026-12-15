@@ -584,8 +584,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const diasLibres = movsActivos.filter(m => m.tipo === 'DIA_LIBRE').length;
             const feriados = movsActivos.filter(m => m.tipo === 'FERIADO').length;
             const faltas = movsActivos.filter(m => m.tipo === 'FALTA').length;
-            const netoCobrar = Math.max(0, sueldoBase + totalBonos - totalAdelantos - totalDesc);
-
+            const efectivoCaja = pedidos
+              .filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Entregado' && String(p.metodo_pago || '').toLowerCase() === 'efectivo' && !p.efectivo_entregado)
+              .reduce((a, b) => a + Number(b.total || 0), 0);
+            const netoCobrar = Math.max(0, sueldoBase + totalBonos - totalAdelantos - totalDesc - efectivoCaja);
+                    
             return (
               <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
                 <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', marginBottom: 2 }}>MI BOLETA Y ADELANTOS</Text>
@@ -603,7 +606,14 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <Text style={{ color: '#FCA5A5', fontSize: 9, fontWeight: '800' }}>ADELANTOS</Text>
                     <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '900' }}>- {MONEDA_SIMBOLO} {totalAdelantos.toFixed(2)}</Text>
                   </View>
-                  <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
+                  
+                            {efectivoCaja > 0 && (
+                    <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#450A0A', padding: 7, borderRadius: 8, borderWidth: 1, borderColor: '#EF4444' }}>
+                      <Text style={{ color: '#FCA5A5', fontSize: 9, fontWeight: '800' }}>EN CAJA (SIN ENTREGAR)</Text>
+                      <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '900' }}>- {MONEDA_SIMBOLO} {efectivoCaja.toFixed(2)}</Text>
+                    </View>
+                  )}
+                    <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
                     <Text style={{ color: '#FDE047', fontSize: 9, fontWeight: '800' }}>FERIADOS / BONOS</Text>
                     <Text style={{ color: DORADO, fontSize: 12, fontWeight: '900' }}>+ {MONEDA_SIMBOLO} {totalBonos.toFixed(2)}</Text>
                   </View>
