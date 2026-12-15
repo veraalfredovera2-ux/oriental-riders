@@ -552,12 +552,8 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   </View>
                 </View>
               )}
-                            </View>
-              )}
-            </View>
           );
         })()}
-          
                 {tab === 'ganancias' ? (
           <View>
             <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, padding: 14, marginBottom: 12 }}>
@@ -654,7 +650,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                           </View>
                         );
                       })}
-                    </View>
+                    </view>
                   );
                 })
               )}
