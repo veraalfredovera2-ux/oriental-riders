@@ -133,7 +133,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     try {
       const [peds, perfs, cfg, sucs, msgs] = await Promise.all([
         api(`pedidos?select=*,perfiles(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
-        api(`perfiles?select=puntos&id=eq.${rider.id}&limit=1`),
+        api(`perfiles?select=puntos,sucursal_id,nombre_completo&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titulo&limit=1`),
         api(`sucursales?select=id,nombre,telefono_whatsapp`),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
@@ -151,7 +151,15 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         if (nuevos.length > 0 && sonidoOn) sonarAlertaRider();
       }
       setPedidos(lista);
-      if (Array.isArray(perfs) && perfs.length > 0) setPuntos(Number(perfs.at(0).puntos || 0));
+      if (Array.isArray(perfs) && perfs.length > 0) {
+  const perfActual = perfs.at(0);
+  setPuntos(Number(perfActual.puntos || 0));
+  if (Number(perfActual.sucursal_id || 1) !== Number(rider.sucursal_id || 1)) {
+    const riderActualizado = { ...rider, sucursal_id: perfActual.sucursal_id };
+    setRider(riderActualizado);
+    AsyncStorage.setItem('session_oriental_rider', JSON.stringify(riderActualizado));
+  }
+}
       if (Array.isArray(cfg) && cfg.length > 0) {
         const partes = String(cfg.at(0).titular || '').split('||DEL:');
         if (partes.length > 1) {
