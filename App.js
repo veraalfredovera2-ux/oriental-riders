@@ -114,6 +114,8 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [mensajesChat, setMensajesChat] = useState([]);
   const [textoChat, setTextoChat] = useState('');
   const [enviandoChat, setEnviandoChat] = useState(false);
+    const MONEDA_SIMBOLO = 'S/';
+  const [movsBoleta, setMovsBoleta] = useState([]);
   
   useEffect(() => {
     AsyncStorage.getItem('session_oriental_rider').then(s => {
@@ -131,15 +133,17 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 
   async function cargarTodo() {
     try {
-      const [peds, perfs, cfg, sucs, msgs] = await Promise.all([
+            const [peds, perfs, cfg, sucs, msgs, movsPers] = await Promise.all([
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
-        api(`perfiles?select=puntos,sucursal_id,nombre_completo&id=eq.${rider.id}&limit=1`),
+        api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
         api(`sucursales?select=id,nombre,telefono_whatsapp`),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
+        api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
+      if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
 
       const lista = Array.isArray(peds) ? peds : [];
       const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
@@ -152,14 +156,20 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       }
       setPedidos(lista);
       if (Array.isArray(perfs) && perfs.length > 0) {
-  const perfActual = perfs.at(0);
-  setPuntos(Number(perfActual.puntos || 0));
-  if (Number(perfActual.sucursal_id || 1) !== Number(rider.sucursal_id || 1)) {
-    const riderActualizado = { ...rider, sucursal_id: perfActual.sucursal_id };
-    setRider(riderActualizado);
-    AsyncStorage.setItem('session_oriental_rider', JSON.stringify(riderActualizado));
-  }
-}
+        const perfActual = perfs.at(0);
+        setPuntos(Number(perfActual.puntos || 0));
+        if (
+          Number(perfActual.sucursal_id || 1) !== Number(rider.sucursal_id || 1) ||
+          Number(perfActual.sueldo_base || 0) !== Number(rider.sueldo_base || 0) ||
+          perfActual.dia_descanso !== rider.dia_descanso ||
+          perfActual.frecuencia_pago !== rider.frecuencia_pago
+        ) {
+          const riderActualizado = { ...rider, ...perfActual };
+          setRider(riderActualizado);
+          AsyncStorage.setItem('session_oriental_rider', JSON.stringify(riderActualizado));
+        }
+      }
+
       if (Array.isArray(cfg) && cfg.length > 0) {
         const partes = String(cfg.at(0).titular || '').split('||DEL:');
         if (partes.length > 1) {
@@ -565,6 +575,65 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         })()}
                 {tab === 'ganancias' ? (
           <View>
+                    {(() => {
+            const movsActivos = movsBoleta.filter(m => !m.liquidado);
+            const sueldoBase = Number(rider?.sueldo_base || 0);
+            const totalAdelantos = movsActivos.filter(m => m.tipo === 'ADELANTO').reduce((a, b) => a + Number(b.monto || 0), 0);
+            const totalBonos = movsActivos.filter(m => m.tipo === 'BONO' || m.tipo === 'FERIADO').reduce((a, b) => a + Number(b.monto || 0), 0);
+            const totalDesc = movsActivos.filter(m => m.tipo === 'DESCUENTO' || m.tipo === 'FALTA').reduce((a, b) => a + Number(b.monto || 0), 0);
+            const diasLibres = movsActivos.filter(m => m.tipo === 'DIA_LIBRE').length;
+            const feriados = movsActivos.filter(m => m.tipo === 'FERIADO').length;
+            const faltas = movsActivos.filter(m => m.tipo === 'FALTA').length;
+            const netoCobrar = Math.max(0, sueldoBase + totalBonos - totalAdelantos - totalDesc);
+
+            return (
+              <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
+                <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', marginBottom: 2 }}>MI BOLETA Y ADELANTOS</Text>
+                <Text style={{ color: '#9CA3AF', fontSize: 11, marginBottom: 10 }}>Pago {rider?.frecuencia_pago || 'Semanal'} • Descanso: {rider?.dia_descanso || 'Lunes'}</Text>
+                          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                  <View style={{ flex: 1, minWidth: '45%', backgroundColor: '#0B0B10', padding: 8, borderRadius: 10, borderWidth: 1, borderColor: BORDE }}>
+                    <Text style={{ color: '#9CA3AF', fontSize: 9, fontWeight: '800' }}>SUELDO BASE</Text>
+                    <Text style={{ color: '#FFF', fontSize: 14, fontWeight: '900' }}>{MONEDA_SIMBOLO} {sueldoBase.toFixed(2)}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: '45%', backgroundColor: '#052E16', padding: 8, borderRadius: 10, borderWidth: 1, borderColor: '#16A34A' }}>
+                    <Text style={{ color: '#86EFAC', fontSize: 9, fontWeight: '800' }}>NETO A COBRAR</Text>
+                    <Text style={{ color: '#22C55E', fontSize: 15, fontWeight: '900' }}>{MONEDA_SIMBOLO} {netoCobrar.toFixed(2)}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
+                    <Text style={{ color: '#FCA5A5', fontSize: 9, fontWeight: '800' }}>ADELANTOS</Text>
+                    <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '900' }}>- {MONEDA_SIMBOLO} {totalAdelantos.toFixed(2)}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
+                    <Text style={{ color: '#FDE047', fontSize: 9, fontWeight: '800' }}>FERIADOS / BONOS</Text>
+                    <Text style={{ color: DORADO, fontSize: 12, fontWeight: '900' }}>+ {MONEDA_SIMBOLO} {totalBonos.toFixed(2)}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
+                    <Text style={{ color: '#93C5FD', fontSize: 9, fontWeight: '800' }}>DÍAS PERIODO</Text>
+                    <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '900' }}>Lib: {diasLibres} | Fer: {feriados} | Fal: {faltas}</Text>
+                  </View>
+                </View>
+
+                {movsBoleta.length > 0 && (
+                  <View style={{ backgroundColor: '#0B0B10', padding: 8, borderRadius: 8, borderWidth: 1, borderColor: BORDE }}>
+                    <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '900', marginBottom: 4 }}>HISTORIAL DE MOVIMIENTOS:</Text>
+                    {movsBoleta.slice(0, 6).map(m => (
+                      <View key={m.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: 0.5, borderBottomColor: '#1F2937' }}>
+                        <Text style={{ color: m.liquidado ? '#6B7280' : '#E5E7EB', fontSize: 11, flex: 1 }}>
+                          {m.fecha} • {m.tipo.replace('_', ' ')} {m.nota ? `(${m.nota})` : ''} {m.liquidado ? '[Pagado]' : ''}
+                        </Text>
+                        {Number(m.monto || 0) > 0 && (
+                          <Text style={{ color: ['ADELANTO', 'DESCUENTO', 'FALTA'].includes(m.tipo) ? '#EF4444' : '#22C55E', fontSize: 11, fontWeight: '900' }}>
+                            {['ADELANTO', 'DESCUENTO', 'FALTA'].includes(m.tipo) ? '-' : '+'} {MONEDA_SIMBOLO} {Number(m.monto).toFixed(2)}
+                          </Text>
+                        )}
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+            );
+          })()}
+
             <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: '#22C55E', borderRadius: 14, padding: 14, marginBottom: 12 }}>
               <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', marginBottom: 10 }}>📊 RESUMEN DE MIS GANANCIAS</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
