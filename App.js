@@ -416,23 +416,23 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
          </TouchableOpacity>
         
           </View>
-                   </View>
-                  ) : (
-                    enCurso.map(p => {
-                      const cli = (p.perfiles?.nombre_completo || 'Cliente').trim();
-                      return (
-                        <TouchableOpacity
-                          key={p.id}
-                          onPress={async () => {
-                            setChatPedidoActivo(p);
-                            setMensajesChat([]);
-                            const resM = await api(`mensajes_pedido?pedido_id=eq.${p.id}&select=*&order=creado_en.asc`);
-                            if (Array.isArray(resM)) setMensajesChat(resM);
-                          }}
-                          style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 14, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-                        >
-                          <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: '#22C55E', alignItems: 'center', justifyContent: 'center' }}>
-                            <Text style={{ fontSize: 18 }}>💬</Text>
+                           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {[
+              { id: 'disponibles', label: `Listos (${disponibles.length})` },
+              { id: 'en_curso', label: `En ruta (${enCurso.length})` },
+              { id: 'chats', label: `💬 Chats (${enCurso.length})` },
+              { id: 'historial', label: `Entregados (${entregados.length})` },
+              { id: 'ganancias', label: '💰 Ganancias' },
+              { id: 'caja', label: '💵 Caja' }
+            ].map(t => (
+              <TouchableOpacity key={t.id} onPress={() => { setTab(t.id); setChatPedidoActivo(null); }} style={{ paddingHorizontal: 12, backgroundColor: tab === t.id ? ROJO : '#1F2937', borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 11 }}>{t.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </ScrollView>
+
                 {tab === 'chats' && (() => {
           const sucPedido = chatPedidoActivo ? (sucursalesLista.find(s => Number(s.id) === Number(chatPedidoActivo.sucursal_id || 1)) || sucursalesLista[0]) : null;
           const telLocal = String(sucPedido?.telefono_whatsapp || '').replace(/\D/g, '');
