@@ -584,10 +584,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const diasLibres = movsActivos.filter(m => m.tipo === 'DIA_LIBRE').length;
             const feriados = movsActivos.filter(m => m.tipo === 'FERIADO').length;
             const faltas = movsActivos.filter(m => m.tipo === 'FALTA').length;
-            const efectivoCaja = (Array.isArray(pedidos) ? pedidos : [])
-  .filter(p => String(p.rider_id) === String(emp.id) && p.estado === 'Completado' && p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja')
-  .reduce((a, b) => a + Number(b.total || 0), 0);
-const netoPagar = Math.max(0, sueldoBase + totalBonosFeriados - totalAdelantos - totalDescuentos - efectivoCaja);
+                        const efectivoCaja = pedidos
+              .filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Completado' && p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja')
+              .reduce((a, b) => a + Number(b.total || 0), 0);
+            const netoCobrar = Math.max(0, sueldoBase + totalBonos - totalAdelantos - totalDesc - efectivoCaja);
+
             return (
               <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
                 <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900', marginBottom: 2 }}>MI BOLETA Y ADELANTOS</Text>
