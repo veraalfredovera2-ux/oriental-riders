@@ -132,7 +132,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   async function cargarTodo() {
     try {
       const [peds, perfs, cfg, sucs, msgs] = await Promise.all([
-        api(`pedidos?select=*,perfiles(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
+        api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titulo&limit=1`),
         api(`sucursales?select=id,nombre,telefono_whatsapp`),
