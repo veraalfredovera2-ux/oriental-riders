@@ -134,7 +134,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       const [peds, perfs, cfg, sucs, msgs] = await Promise.all([
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo&id=eq.${rider.id}&limit=1`),
-        api(`configuracion_pagos?select=titulo&limit=1`),
+        api(`configuracion_pagos?select=titular&limit=1`),
         api(`sucursales?select=id,nombre,telefono_whatsapp`),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
       ]);
