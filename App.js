@@ -167,7 +167,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           if (ptsCfg !== undefined) setPuntosPorEntrega(Number(ptsCfg));
         }
       }
-    } catch (e) {}
+    } catch (e) { setAviso({ t: 'Error cargando pedidos', m: e.message }); }
   }
     async function ingresar() {
     const tel = limpiarTel(telefono);
