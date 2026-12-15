@@ -416,6 +416,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
          </TouchableOpacity>
         
           </View>
+        </View>
                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {[
