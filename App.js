@@ -414,7 +414,6 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
            <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 15, fontWeight: '900', marginTop: 2 }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
            <Text style={{ color: '#FCA5A5', fontSize: 8, fontWeight: '700', marginTop: 1 }}>Ver detalle ›</Text>
          </TouchableOpacity>
-        
           </View>
         </View>
                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
@@ -553,6 +552,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   </View>
                 </View>
               )}
+                </View>
           );
         })()}
                 {tab === 'ganancias' ? (
