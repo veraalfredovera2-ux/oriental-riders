@@ -116,6 +116,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [enviandoChat, setEnviandoChat] = useState(false);
     const MONEDA_SIMBOLO = 'S/';
   const [movsBoleta, setMovsBoleta] = useState([]);
+    const [historialAbiertoRider, setHistorialAbiertoRider] = useState({});
   
   useEffect(() => {
     AsyncStorage.getItem('session_oriental_rider').then(s => {
@@ -623,13 +624,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   </View>
                 </View>
 
-                {movsBoleta.length > 0 && (
-                  <View style={{ backgroundColor: '#0B0B10', padding: 8, borderRadius: 8, borderWidth: 1, borderColor: BORDE }}>
-                    <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '900', marginBottom: 4 }}>HISTORIAL DE MOVIMIENTOS:</Text>
-                    {movsBoleta.slice(0, 6).map(m => (
+                                {movsActivos.length > 0 && (
+                  <View style={{ backgroundColor: '#0B0B10', padding: 8, borderRadius: 8, borderWidth: 1, borderColor: BORDE, marginBottom: 6 }}>
+                    <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '900', marginBottom: 4 }}>MOVIMIENTOS DEL PERIODO ACTUAL:</Text>
+                    {movsActivos.map(m => (
                       <View key={m.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 3, borderBottomWidth: 0.5, borderBottomColor: '#1F2937' }}>
-                        <Text style={{ color: m.liquidado ? '#6B7280' : '#E5E7EB', fontSize: 11, flex: 1 }}>
-                          {m.fecha} • {m.tipo.replace('_', ' ')} {m.nota ? `(${m.nota})` : ''} {m.liquidado ? '[Pagado]' : ''}
+                        <Text style={{ color: '#E5E7EB', fontSize: 11, flex: 1 }}>
+                          {m.fecha} • {m.tipo.replace('_', ' ')} {m.nota ? `(${m.nota})` : ''}
                         </Text>
                         {Number(m.monto || 0) > 0 && (
                           <Text style={{ color: ['ADELANTO', 'DESCUENTO', 'FALTA'].includes(m.tipo) ? '#EF4444' : '#22C55E', fontSize: 11, fontWeight: '900' }}>
@@ -640,6 +641,47 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     ))}
                   </View>
                 )}
+
+                {(() => {
+                  const pagosCerrados = movsBoleta.filter(m => m.tipo === 'PAGO_SUELDO');
+                  if (pagosCerrados.length === 0) return null;
+                  const abiertoLista = Boolean(historialAbiertoRider.lista);
+                  return (
+                    <View style={{ backgroundColor: '#0B0B10', borderRadius: 8, borderWidth: 1, borderColor: BORDE, overflow: 'hidden' }}>
+                      <TouchableOpacity
+                        onPress={() => setHistorialAbiertoRider(prev => ({ ...prev, lista: !prev.lista }))}
+                        style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 9, backgroundColor: '#111827' }}
+                      >
+                        <Text style={{ color: DORADO, fontSize: 11, fontWeight: '900' }}>📂 HISTORIAL DE PAGOS POR FECHA ({pagosCerrados.length})</Text>
+                        <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '900' }}>{abiertoLista ? '▲' : '▼'}</Text>
+                      </TouchableOpacity>
+                      {abiertoLista && (
+                        <View style={{ padding: 8 }}>
+                          {pagosCerrados.map(pago => {
+                            const verDetalle = Boolean(historialAbiertoRider[pago.id]);
+                            return (
+                              <View key={pago.id} style={{ borderBottomWidth: 0.5, borderBottomColor: '#1F2937', paddingVertical: 5 }}>
+                                <TouchableOpacity
+                                  onPress={() => setHistorialAbiertoRider(prev => ({ ...prev, [pago.id]: !prev[pago.id] }))}
+                                  style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+                                >
+                                  <Text style={{ color: '#E5E7EB', fontSize: 11, fontWeight: '800' }}>📅 {pago.fecha} {verDetalle ? '▾' : '▸'}</Text>
+                                  <Text style={{ color: '#22C55E', fontSize: 12, fontWeight: '900' }}>{MONEDA_SIMBOLO} {Number(pago.monto || 0).toFixed(2)}</Text>
+                                </TouchableOpacity>
+                                {verDetalle && (
+                                  <Text style={{ color: '#9CA3AF', fontSize: 10, marginTop: 4, paddingLeft: 6 }}>
+                                    Detalle: {pago.nota || 'Liquidación de periodo'}
+                                  </Text>
+                                )}
+                              </View>
+                            );
+                          })}
+                        </View>
+                      )}
+                    </View>
+                  );
+                })()}
+
               </View>
             );
           })()}
