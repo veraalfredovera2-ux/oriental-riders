@@ -136,7 +136,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     try {
             const [peds, perfs, cfg, sucs, msgs, movsPers] = await Promise.all([
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
-        api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso&id=eq.${rider.id}&limit=1`),
+        api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso,incluir_comisiones&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
         api(`sucursales?select=id,nombre,telefono_whatsapp`),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
@@ -159,12 +159,14 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       if (Array.isArray(perfs) && perfs.length > 0) {
         const perfActual = perfs.at(0);
         setPuntos(Number(perfActual.puntos || 0));
-        if (
+                if (
           Number(perfActual.sucursal_id || 1) !== Number(rider.sucursal_id || 1) ||
           Number(perfActual.sueldo_base || 0) !== Number(rider.sueldo_base || 0) ||
           perfActual.dia_descanso !== rider.dia_descanso ||
-          perfActual.frecuencia_pago !== rider.frecuencia_pago
+          perfActual.frecuencia_pago !== rider.frecuencia_pago ||
+          Boolean(perfActual.incluir_comisiones) !== Boolean(rider.incluir_comisiones)
         ) {
+
           const riderActualizado = { ...rider, ...perfActual };
           setRider(riderActualizado);
           AsyncStorage.setItem('session_oriental_rider', JSON.stringify(riderActualizado));
@@ -577,7 +579,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 {tab === 'ganancias' ? (
           <View>
                     {(() => {
-            const movsActivos = movsBoleta.filter(m => !m.liquidado);
+                      const movsActivos = movsBoleta.filter(m => !m.liquidado);
             const sueldoBase = Number(rider?.sueldo_base || 0);
             const totalAdelantos = movsActivos.filter(m => m.tipo === 'ADELANTO').reduce((a, b) => a + Number(b.monto || 0), 0);
             const totalBonos = movsActivos.filter(m => m.tipo === 'BONO' || m.tipo === 'FERIADO').reduce((a, b) => a + Number(b.monto || 0), 0);
@@ -585,10 +587,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const diasLibres = movsActivos.filter(m => m.tipo === 'DIA_LIBRE').length;
             const feriados = movsActivos.filter(m => m.tipo === 'FERIADO').length;
             const faltas = movsActivos.filter(m => m.tipo === 'FALTA').length;
-                        const efectivoCaja = pedidos
+            const pedsNoLiq = pedidos.filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Completado' && !p.comision_liquidada);
+            const totalPropinas = pedsNoLiq.reduce((a, b) => a + Number(b.propina || 0), 0);
+            const totalComisiones = rider?.incluir_comisiones ? pedsNoLiq.reduce((a, b) => a + Number(b.costo_delivery || 0), 0) : 0;
+            const efectivoCaja = pedidos
               .filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Completado' && p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja')
               .reduce((a, b) => a + Number(b.total || 0), 0);
-            const netoCobrar = Math.max(0, sueldoBase + totalBonos - totalAdelantos - totalDesc - efectivoCaja);
+            const netoCobrar = Math.max(0, sueldoBase + totalBonos + totalPropinas + totalComisiones - totalAdelantos - totalDesc - efectivoCaja);
 
             return (
               <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 14, padding: 14, marginBottom: 12 }}>
@@ -618,6 +623,12 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <Text style={{ color: '#FDE047', fontSize: 9, fontWeight: '800' }}>FERIADOS / BONOS</Text>
                     <Text style={{ color: DORADO, fontSize: 12, fontWeight: '900' }}>+ {MONEDA_SIMBOLO} {totalBonos.toFixed(2)}</Text>
                   </View>
+                                        {(totalPropinas + totalComisiones) > 0 && (
+                    <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#422006', padding: 7, borderRadius: 8, borderWidth: 1, borderColor: DORADO }}>
+                      <Text style={{ color: '#FDE047', fontSize: 9, fontWeight: '800' }}>PROPINAS / COMIS.</Text>
+                      <Text style={{ color: DORADO, fontSize: 12, fontWeight: '900' }}>+ {MONEDA_SIMBOLO} {(totalPropinas + totalComisiones).toFixed(2)}</Text>
+                    </View>
+                  )}
                   <View style={{ flex: 1, minWidth: '30%', backgroundColor: '#0B0B10', padding: 7, borderRadius: 8 }}>
                     <Text style={{ color: '#93C5FD', fontSize: 9, fontWeight: '800' }}>DÍAS PERIODO</Text>
                     <Text style={{ color: '#FFF', fontSize: 11, fontWeight: '900' }}>Lib: {diasLibres} | Fer: {feriados} | Fal: {faltas}</Text>
@@ -861,6 +872,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     <Text style={{ color: '#E5E7EB', fontSize: 13 }}>{esEfectivo ? 'Cobro en efectivo' : `Pagado (${p.metodo_pago || 'En línea'})`}</Text>
                     <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>S/ {Number(p.total || 0).toFixed(2)}</Text>
                   </View>
+                  {Number(p.propina || 0) > 0 && (
+                    <View style={{ marginTop: 8, backgroundColor: '#422006', borderWidth: 1, borderColor: DORADO, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ color: '#FDE047', fontSize: 11, fontWeight: '900' }}>🎁 PROPINA DEL CLIENTE (100% TUYA)</Text>
+                      <Text style={{ color: DORADO, fontSize: 13, fontWeight: '900' }}>+ {MONEDA_SIMBOLO} {Number(p.propina).toFixed(2)}</Text>
+                    </View>
+                  )}
+
                   {esEfectivo && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, backgroundColor: '#14241B', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#22C55E' }}>
                       <Text style={{ fontSize: 18 }}>✅</Text>
