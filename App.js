@@ -117,7 +117,24 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const MONEDA_SIMBOLO = 'S/';
   const [movsBoleta, setMovsBoleta] = useState([]);
     const [historialAbiertoRider, setHistorialAbiertoRider] = useState({});
-  
+    const [comisionesActivas, setComisionesActivas] = useState(true);
+
+  useEffect(() => {
+    const leerSwitchComisiones = () => {
+      fetch(`${SUPABASE_URL}/rest/v1/config_sistema?id=eq.1&select=comisiones_delivery_activas`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      })
+        .then((r) => r.json())
+        .then((arr) => {
+          if (Array.isArray(arr) && arr[0]) setComisionesActivas(arr[0].comisiones_delivery_activas);
+        })
+        .catch(() => {});
+    };
+    leerSwitchComisiones();
+    const tSw = setInterval(leerSwitchComisiones, 5000);
+    return () => clearInterval(tSw);
+  }, []);
+
   useEffect(() => {
     AsyncStorage.getItem('session_oriental_rider').then(s => {
       if (s) setRider(JSON.parse(s));
@@ -357,7 +374,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       </View>
     );
 }
-            
+         
   const disponibles = pedidos.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
   const enCurso = pedidos.filter(p => p.rider_id === rider.id && p.estado !== 'Completado' && p.estado !== 'Cancelado');
   const entregados = pedidos.filter(p => p.rider_id === rider.id && p.estado === 'Completado');
@@ -374,17 +391,14 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const inicioSemanaPasadaUtc = inicioSemanaUtc - 7 * msDia;
   const inicioMesUtc = Date.UTC(ahoraLima.getUTCFullYear(), ahoraLima.getUTCMonth(), 1) + 5 * 3600 * 1000;
   const inicioMesPasadoUtc = Date.UTC(ahoraLima.getUTCFullYear(), ahoraLima.getUTCMonth() - 1, 1) + 5 * 3600 * 1000;
-
-  const gananciaPedido = (p) => Number(p.costo_delivery || 0);
+  const gananciaPedido = (p) => (comisionesActivas ? Number(p.costo_delivery || 0) : 0);
   const tsPedido = (p) => new Date(p.creado_en).getTime();
-
   const listaHoy = entregados.filter(p => tsPedido(p) >= inicioHoyUtc);
   const listaAyer = entregados.filter(p => tsPedido(p) >= inicioAyerUtc && tsPedido(p) < inicioHoyUtc);
   const listaEstaSemana = entregados.filter(p => tsPedido(p) >= inicioSemanaUtc);
   const listaSemanaPasada = entregados.filter(p => tsPedido(p) >= inicioSemanaPasadaUtc && tsPedido(p) < inicioSemanaUtc);
   const listaEsteMes = entregados.filter(p => tsPedido(p) >= inicioMesUtc);
   const listaMesPasado = entregados.filter(p => tsPedido(p) >= inicioMesPasadoUtc && tsPedido(p) < inicioMesUtc);
-
   const sumarGanancias = (arr) => arr.reduce((acc, p) => acc + gananciaPedido(p), 0);
   const ganHoy = sumarGanancias(listaHoy);
   const ganAyer = sumarGanancias(listaAyer);
@@ -392,7 +406,6 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const ganSemanaPasada = sumarGanancias(listaSemanaPasada);
   const ganEsteMes = sumarGanancias(listaEsteMes);
   const ganMesPasado = sumarGanancias(listaMesPasado);
-
   const mapaPeriodos = {
     hoy: { titulo: 'Hoy', total: ganHoy, lista: listaHoy },
     ayer: { titulo: 'Ayer', total: ganAyer, lista: listaAyer },
@@ -589,7 +602,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const faltas = movsActivos.filter(m => m.tipo === 'FALTA').length;
             const pedsNoLiq = pedidos.filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Completado' && !p.comision_liquidada);
             const totalPropinas = pedsNoLiq.reduce((a, b) => a + Number(b.propina || 0), 0);
-            const totalComisiones = rider?.incluir_comisiones ? pedsNoLiq.reduce((a, b) => a + Number(b.costo_delivery || 0), 0) : 0;
+            const totalComisiones = (comisionesActivas && rider?.incluir_comisiones) ? pedsNoLiq.reduce((a, b) => a + Number(b.costo_delivery || 0), 0) : 0;
             const efectivoCaja = pedidos
               .filter(p => String(p.rider_id) === String(rider?.id) && p.estado === 'Completado' && p.metodo_pago === 'Efectivo' && p.estado_rider !== 'Liquidado en caja')
               .reduce((a, b) => a + Number(b.total || 0), 0);
