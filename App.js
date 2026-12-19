@@ -351,6 +351,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         setAviso({ t: 'Error cargando pedidos', m: e.message });
       }
     }
+  }
     async function ingresar() {
     const tel = limpiarTel(telefono);
     if (tel.length < 6 || !password.trim()) return setAviso({ t: 'Campos requeridos', m: 'Ingresa tu teléfono y contraseña asignada.' });
@@ -370,7 +371,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       setCargando(false);
     }
   }
-
+  
   async function salir() {
     await AsyncStorage.removeItem('session_oriental_rider');
     setRider(null);
