@@ -96,7 +96,8 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
   const uCss = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.js'].join('/');
-    const tileHost = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
+      const uStyle = 'https://tiles.' + ['o','p','e','n','f','r','e','e','m','a','p'].join('') + '.org/styles/dark';
+
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
@@ -112,26 +113,16 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#18222d;}
     .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important;}
-        .maplibregl-canvas{filter:invert(92%) hue-rotate(192deg) brightness(96%) contrast(105%) saturate(135%);}
+            .maplibregl-canvas{filter:brightness(1.18) contrast(1.06) saturate(1.2) hue-rotate(-6deg);}
   </style>
   </head><body>
   <div id="map"></div>
   <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
-    var map = new maplibregl.Map({
+        var map = new maplibregl.Map({
       container: 'map',
-      style: {
-        version: 8,
-        sources: {
-          darktiles: {
-            type: 'raster',
-            tiles: ['${tileHost}'],
-            tileSize: 256
-          }
-        },
-        layers: [{ id: 'darktiles-layer', type: 'raster', source: 'darktiles' }]
-      },
+      style: '${uStyle}',
       center: [curLng, curLat],
       zoom: 17.2,
       pitch: 0,
