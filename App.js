@@ -96,8 +96,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
   const uCss = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.js'].join('/');
-      const uStyle = 'https://tiles.' + ['o','p','e','n','f','r','e','e','m','a','p'].join('') + '.org/styles/dark';
-
+  const uStyle = 'https://tiles.' + ['o','p','e','n','f','r','e','e','m','a','p'].join('') + '.org/styles/dark-matter';
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
