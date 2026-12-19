@@ -143,9 +143,10 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
           className: '',
           html: '<div style="width:36px;height:36px;border-radius:18px;background:#34D399;border:2.5px solid #064E3B;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">🏪</div>',
           iconSize: new Array(36, 36),
-          iconAnchor: new Array(18, 18)
+                    iconAnchor: new Array(34, 18)
         });
-        shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 850 }).addTo(map);
+        shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 950 }).addTo(map);
+
       }
 
       if (Array.isArray(listaCli)) {
