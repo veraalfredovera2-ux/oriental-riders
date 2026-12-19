@@ -92,49 +92,20 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
   if (!r.ok) throw new Error(data.message || 'Error en servidor');
   return data;
 }
-const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto, sLat, sLng }) => {
+const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
-  const [cLatFinal, setCLatFinal] = useState(destLat);
-  const [cLngFinal, setCLngFinal] = useState(destLng);
   const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
   const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
-  const uNom = ['https:', '', 'nominatim.openstreetmap.org', 'search'].join('/');
-
-  useEffect(() => {
-    let cancelado = false;
-    const resolverCliente = async () => {
-      if (destLat !== null && destLng !== null) {
-        if (!cancelado) { setCLatFinal(destLat); setCLngFinal(destLng); }
-        return;
-      }
-      if (direccionTexto) {
-        try {
-          const limpio = String(direccionTexto).split('|')[0].replace(/Ref:.*/i, '').trim();
-          const res = await fetch(`${uNom}?format=json&limit=1&q=${encodeURIComponent(limpio)}`);
-          const data = await res.json();
-          if (!cancelado && Array.isArray(data) && data[0]) {
-            setCLatFinal(Number(data[0].lat));
-            setCLngFinal(Number(data[0].lon));
-          }
-        } catch (_) {}
-      } else if (!cancelado) {
-        setCLatFinal(null);
-        setCLngFinal(null);
-      }
-    };
-    resolverCliente();
-    return () => { cancelado = true; };
-  }, [destLat, destLng, direccionTexto]);
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
-        { type: 'UPDATE_POS', lat, lng, cLat: cLatFinal, cLng: cLngFinal, sLat, sLng },
+        { type: 'UPDATE_POS', lat, lng, clientesPts, sLat, sLng },
         '*'
       );
     }
-  }, [lat, lng, cLatFinal, cLngFinal, sLat, sLng]);
+  }, [lat, lng, clientesPts, sLat, sLng]);
 
   const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
   <link rel="stylesheet" href="${uCss}"/>
@@ -149,7 +120,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
   <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
-    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 16);
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 15);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
 
     var pulseIcon = L.divIcon({
@@ -159,11 +130,13 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
       iconAnchor: new Array(14, 14)
     });
     var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
-    var clientMarker = null, shopMarker = null;
+    var shopMarker = null;
+    var clientMarkers = [];
 
-    function dibujarPuntos(cLat, cLng, sLat, sLng) {
-      if (clientMarker) { map.removeLayer(clientMarker); clientMarker = null; }
+    function dibujarPuntos(listaCli, sLat, sLng) {
       if (shopMarker) { map.removeLayer(shopMarker); shopMarker = null; }
+      clientMarkers.forEach(function(m) { map.removeLayer(m); });
+      clientMarkers = [];
 
       if (sLat !== null && sLng !== null) {
         var shopIcon = L.divIcon({
@@ -175,14 +148,17 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
         shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 850 }).addTo(map);
       }
 
-      if (cLat !== null && cLng !== null) {
-        var clientIcon = L.divIcon({
-          className: '',
-          html: '<div style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div>',
-          iconSize: new Array(36, 36),
-          iconAnchor: new Array(18, 18)
+      if (Array.isArray(listaCli)) {
+        listaCli.forEach(function(c) {
+          var clientIcon = L.divIcon({
+            className: '',
+            html: '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div><div style="background:#111827;color:#F5B841;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;margin-top:2px;border:1px solid #F5B841;">#' + (c.num || '') + '</div></div>',
+            iconSize: new Array(54, 48),
+            iconAnchor: new Array(27, 17)
+          });
+          var mk = L.marker([c.lat, c.lng], { icon: clientIcon, zIndexOffset: 900 }).addTo(map);
+          clientMarkers.push(mk);
         });
-        clientMarker = L.marker([cLat, cLng], { icon: clientIcon, zIndexOffset: 900 }).addTo(map);
       }
     }
 
@@ -192,11 +168,11 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
         riderMarker.setLatLng([curLat, curLng]);
         if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
           primerGps = false;
-          map.setView([curLat, curLng], 16);
+          map.setView([curLat, curLng], 15);
         }
-        dibujarPuntos(e.data.cLat, e.data.cLng, e.data.sLat, e.data.sLng);
+        dibujarPuntos(e.data.clientesPts, e.data.sLat, e.data.sLng);
       } else if (e.data && e.data.type === 'RECENTER') {
-        map.setView([curLat, curLng], 16);
+        map.flyTo([curLat, curLng], 16, { duration: 0.6 });
       }
     });
   </script></body></html>`, []);
@@ -235,7 +211,6 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
     </View>
   );
 });
-
 export default function App() {
   const [rider, setRider] = useState(null);
   const [telefono, setTelefono] = useState('');
@@ -312,18 +287,21 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 
   async function cargarTodo() {
     try {
-            const [peds, perfs, cfg, sucs, msgs, movsPers] = await Promise.all([
+              const [peds, perfs, cfg, sucs, msjs, movsPers, cfgSis] = await Promise.all([
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso,incluir_comisiones&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
                 api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
-        api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => [])
+        api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => []),
+                        api('config_sistema?id=eq.1&select=lat_local,lng_local').catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
       if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
-
+      if (Array.isArray(cfgSis) && cfgSis[0]?.lat_local && cfgSis[0]?.lng_local) {
+        setCoordsLocal({ lat: Number(cfgSis[0].lat_local), lng: Number(cfgSis[0].lng_local) });
+      }
       const lista = Array.isArray(peds) ? peds : [];
       const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
       if (idsDisponiblesRef.current === null) {
@@ -576,27 +554,27 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     mes_pasado: { titulo: 'Mes pasado', total: ganMesPasado, lista: listaMesPasado }
   };
   const infoPeriodo = mapaPeriodos[periodoGanancia] || mapaPeriodos.hoy;
-  const pedidoRuta = enCurso[0] || disponibles[0] || null;
-  const coordsRuta = pedidoRuta ? String(pedidoRuta.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) : null;
-  const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
-  const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
+    const listaActivosMapa = enCurso.length > 0 ? enCurso : disponibles;
+  const puntosClientes = listaActivosMapa
+    .map((ped) => {
+      const m = String(ped.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      return m ? { lat: Number(m[1]), lng: Number(m[2]), num: ped.numero_pedido } : null;
+    })
+    .filter(Boolean);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
       {modalAviso}
 
-      {/* MAPA OSCURO ESTILO GLOVO A PANTALLA COMPLETA (SIN PESTAÑEO NI REBOTE DE ZOOM) */}
+      {/* MAPA OSCURO ESTILO GLOVO A PANTALLA COMPLETA */}
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0B0F17' }}>
         {Platform.OS === 'web' ? (
-                    <MapaFondoGlovo
+          <MapaFondoGlovo
             lat={ubicacionRider.lat}
             lng={ubicacionRider.lng}
-            destLat={destLat}
-            destLng={destLng}
-            direccionTexto={pedidoRuta?.direccion || ''}
-                                    sLat={coordsLocal.lat}
+            clientesPts={puntosClientes}
+            sLat={coordsLocal.lat}
             sLng={coordsLocal.lng}
-
           />
         ) : (
           <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
@@ -606,7 +584,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       </View>
 
       {/* PÍLDORA FLOTANTE SUPERIOR ESTILO GLOVO */}
-      <View style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
+        <View pointerEvents="box-none" style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
         <TouchableOpacity
           onPress={() => setEnLineaRider(!enLineaRider)}
           style={{
