@@ -241,16 +241,18 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [panelMinimizado, setPanelMinimizado] = useState(false);
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
-  
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      const watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          setUbicacionRider({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        },
-        () => {},
-                { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
-      );
+      const opts = { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 };
+      const onPos = (pos) => {
+        setUbicacionRider((prev) => {
+          const esDefecto = prev.lat === -12.0464 && prev.lng === -77.0428;
+          if (!esDefecto && pos.coords.accuracy && pos.coords.accuracy > 100) return prev;
+          return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        });
+      };
+      navigator.geolocation.getCurrentPosition(onPos, () => {}, opts);
+      const watchId = navigator.geolocation.watchPosition(onPos, () => {}, opts);
       return () => navigator.geolocation.clearWatch(watchId);
     }
   }, []);
@@ -294,14 +296,20 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => []),
-                        api('config_sistema?id=eq.1&select=lat_local,lng_local').catch(() => [])
+                api('configuracion_pagos?select=id,sucursal_id,local_lat,local_lng').catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
       if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
-      if (Array.isArray(cfgSis) && cfgSis[0]?.lat_local && cfgSis[0]?.lng_local) {
-        setCoordsLocal({ lat: Number(cfgSis[0].lat_local), lng: Number(cfgSis[0].lng_local) });
-      }
+            if (Array.isArray(cfgSis) && cfgSis.length > 0) {
+        const sucIdObjetivo = Number(rider?.sucursal_id || 1);
+        const filaSuc =
+          cfgSis.find((r) => Number(r.sucursal_id) === sucIdObjetivo && r.local_lat && r.local_lng) ||
+          cfgSis.find((r) => r.local_lat && r.local_lng);
+        if (filaSuc) {
+          setCoordsLocal({ lat: Number(filaSuc.local_lat), lng: Number(filaSuc.local_lng) });
+        }
+            }
       const lista = Array.isArray(peds) ? peds : [];
       const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
       if (idsDisponiblesRef.current === null) {
