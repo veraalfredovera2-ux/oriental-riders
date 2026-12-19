@@ -118,6 +118,21 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [movsBoleta, setMovsBoleta] = useState([]);
     const [historialAbiertoRider, setHistorialAbiertoRider] = useState({});
     const [comisionesActivas, setComisionesActivas] = useState(true);
+  const [enLineaRider, setEnLineaRider] = useState(true);
+  const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      const watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          setUbicacionRider({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 10000 }
+      );
+      return () => navigator.geolocation.clearWatch(watchId);
+    }
+  }, []);
 
   useEffect(() => {
     const leerSwitchComisiones = () => {
@@ -416,10 +431,94 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   };
   const infoPeriodo = mapaPeriodos[periodoGanancia] || mapaPeriodos.hoy;
 
+    const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
+  const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
+  const uTile = ['https:', '', '{s}.basemaps.cartocdn.com', 'dark_all', '{z}', '{x}', '{y}{r}.png'].join('/');
+
+  const pedidoRuta = enCurso[0] || disponibles[0] || null;
+  const coordsRuta = pedidoRuta ? String(pedidoRuta.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) : null;
+  const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
+  const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
+
+  const htmlMapaGlovo = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <link rel="stylesheet" href="${uCss}"/>
+  <script src="${uJs}"></script>
+  <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-control-attribution{display:none!important;}</style>
+  </head><body><div id="map"></div><script>
+    var rLat=${ubicacionRider.lat}, rLng=${ubicacionRider.lng};
+    var dLat=${destLat !== null ? destLat : 'null'}, dLng=${destLng !== null ? destLng : 'null'};
+    var map = L.map('map', { zoomControl: false }).setView([rLat, rLng], 15);
+    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
+    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize:, iconAnchor: [11, 11] });
+    L.marker([rLat, rLng], { icon: pulseIcon }).addTo(map);
+    if (dLat !== null && dLng !== null) {
+      var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize:, iconAnchor: [40, 13] });
+      L.marker([dLat, dLng], { icon: destIcon }).addTo(map);
+      var line = L.polyline([[rLat, rLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
+      map.fitBounds(line.getBounds(), { padding: [50, 50] });
+    }
+  </script></body></html>`;
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FONDO, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 8 : 10 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
       {modalAviso}
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 36 }}>
+
+      {/* MAPA OSCURO ESTILO GLOVO DE FONDO */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '54%', backgroundColor: '#0B0F17' }}>
+        {Platform.OS === 'web' ? (
+          <iframe
+            srcDoc={htmlMapaGlovo}
+            style={{ width: '100%', height: '100%', border: 'none' }}
+            title="Mapa Oriental Riders"
+          />
+        ) : (
+          <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: '#64748B', fontSize: 12, fontWeight: '800' }}>🛰️ GPS ACTIVO ({ubicacionRider.lat.toFixed(4)}, {ubicacionRider.lng.toFixed(4)})</Text>
+          </View>
+        )}
+      </View>
+
+      {/* PÍLDORA FLOTANTE SUPERIOR ESTILO GLOVO */}
+      <View style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
+        <TouchableOpacity
+          onPress={() => setEnLineaRider(!enLineaRider)}
+          style={{
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            paddingHorizontal: 22,
+            paddingVertical: 10,
+            borderRadius: 24,
+            borderWidth: 1.5,
+            borderColor: enLineaRider ? '#22C55E' : '#EF4444',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10
+          }}
+        >
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: enLineaRider ? '#22C55E' : '#EF4444' }} />
+          <View>
+            <Text style={{ color: '#94A3B8', fontSize: 10, fontWeight: '800', textAlign: 'center' }}>Estado</Text>
+            <Text style={{ color: '#FFF', fontSize: 15, fontWeight: '900' }}>
+              {enLineaRider ? 'En línea' : 'Fuera de línea'}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {/* PANEL DESLIZABLE INFERIOR (BOTTOM SHEET ESTILO GLOVO) */}
+      <ScrollView
+        style={{ flex: 1, marginTop: 155 }}
+        contentContainerStyle={{
+          backgroundColor: FONDO,
+          borderTopLeftRadius: 26,
+          borderTopRightRadius: 26,
+          borderTopWidth: 1.5,
+          borderColor: DORADO,
+          padding: 16,
+          paddingBottom: 40,
+          minHeight: '75%'
+        }}
+      >
+        <View style={{ width: 42, height: 4, borderRadius: 2, backgroundColor: '#4B5563', alignSelf: 'center', marginBottom: 12 }} />
         <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 16, padding: 14, marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
