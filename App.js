@@ -92,7 +92,7 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
   if (!r.ok) throw new Error(data.message || 'Error en servidor');
   return data;
 }
-const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
+const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
   const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
@@ -100,33 +100,67 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage({ type: 'UPDATE_POS', lat, lng, destLat, destLng }, '*');
+      iframeRef.current.contentWindow.postMessage(
+        { type: 'UPDATE_POS', lat, lng, clientesPts, sLat, sLng },
+        '*'
+      );
     }
-  }, [lat, lng, destLat, destLng]);
+  }, [lat, lng, clientesPts, sLat, sLng]);
 
   const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
   <link rel="stylesheet" href="${uCss}"/>
   <script src="${uJs}"></script>
-  <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
-  </head><body><div id="map"></div><script>
+  <style>
+    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;}
+    .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);}
+    .leaflet-control-attribution{display:none!important;}
+  </style>
+  </head><body>
+  <div id="map"></div>
+  <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
-    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 16);
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 15);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
-    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:rgba(59,130,246,0.38);display:flex;align-items:center;justify-content:center;"><div style="width:14px;height:14px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 8px #3B82F6;"></div></div>', iconSize: new Array(26, 26), iconAnchor: new Array(13, 13) });
-    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
-    var destMarker = null, routeLine = null;
 
-    function dibujarDestino(dLat, dLng) {
-      if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
-      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
-      if (dLat !== null && dLng !== null) {
-        var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize: new Array(80, 26), iconAnchor: new Array(40, 13) });
-        destMarker = L.marker([dLat, dLng], { icon: destIcon }).addTo(map);
-        routeLine = L.polyline([[curLat, curLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
+    var pulseIcon = L.divIcon({
+      className: '',
+      html: '<div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:15px;height:15px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 10px #3B82F6;"></div></div>',
+      iconSize: new Array(28, 28),
+      iconAnchor: new Array(14, 14)
+    });
+    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
+    var shopMarker = null;
+    var clientMarkers = [];
+
+    function dibujarPuntos(listaCli, sLat, sLng) {
+      if (shopMarker) { map.removeLayer(shopMarker); shopMarker = null; }
+      clientMarkers.forEach(function(m) { map.removeLayer(m); });
+      clientMarkers = [];
+
+      if (sLat !== null && sLng !== null) {
+        var shopIcon = L.divIcon({
+          className: '',
+          html: '<div style="width:36px;height:36px;border-radius:18px;background:#34D399;border:2.5px solid #064E3B;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">🏪</div>',
+          iconSize: new Array(36, 36),
+          iconAnchor: new Array(34, 18)
+        });
+        shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 950 }).addTo(map);
+      }
+
+      if (Array.isArray(listaCli)) {
+        listaCli.forEach(function(c) {
+          var clientIcon = L.divIcon({
+            className: '',
+            html: '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div><div style="background:#111827;color:#F5B841;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;margin-top:2px;border:1px solid #F5B841;">#' + (c.num || '') + '</div></div>',
+            iconSize: new Array(54, 48),
+            iconAnchor: new Array(27, 17)
+          });
+          var mk = L.marker([c.lat, c.lng], { icon: clientIcon, zIndexOffset: 900 }).addTo(map);
+          clientMarkers.push(mk);
+        });
       }
     }
-    dibujarDestino(${destLat !== null ? destLat : 'null'}, ${destLng !== null ? destLng : 'null'});
 
     window.addEventListener('message', function(e) {
       if (e.data && e.data.type === 'UPDATE_POS') {
@@ -134,11 +168,11 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
         riderMarker.setLatLng([curLat, curLng]);
         if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
           primerGps = false;
-          map.setView([curLat, curLng], 16);
+          map.setView([curLat, curLng], 15);
         }
-        dibujarDestino(e.data.destLat, e.data.destLng);
+        dibujarPuntos(e.data.clientesPts, e.data.sLat, e.data.sLng);
       } else if (e.data && e.data.type === 'RECENTER') {
-        map.setView([curLat, curLng], 16);
+        map.flyTo([curLat, curLng], 16, { duration: 0.6 });
       }
     });
   </script></body></html>`, []);
@@ -161,18 +195,18 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
           position: 'absolute',
           top: 16,
           right: 16,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: 'rgba(15, 23, 42, 0.95)',
-          borderWidth: 1.5,
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: 'rgba(15, 23, 42, 0.96)',
+          borderWidth: 2,
           borderColor: DORADO,
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: 40
+          zIndex: 999
         }}
       >
-        <Text style={{ fontSize: 20 }}>🎯</Text>
+        <Text style={{ fontSize: 22 }}>🎯</Text>
       </TouchableOpacity>
     </View>
   );
@@ -207,6 +241,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
     const [panelMinimizado, setPanelMinimizado] = useState(false);
   const touchStartYRef = useRef(0);
+    const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
   
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -257,11 +292,18 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso,incluir_comisiones&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
-        api(`sucursales?select=id,nombre,telefono_whatsapp`),
+        api(`sucursales?select=id,nombre,telefono_whatsapp,latitud,longitud`),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
+            if (Array.isArray(sucs)) {
+        const miSuc = sucs.find((s) => Number(s.id) === Number(rider?.sucursal_id || 1)) || sucs.find((s) => s.latitud && s.longitud);
+        if (miSuc?.latitud && miSuc?.longitud) {
+          setCoordsLocal({ lat: Number(miSuc.latitud), lng: Number(miSuc.longitud) });
+        }
+            }
+      
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
       if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
 
@@ -517,10 +559,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     mes_pasado: { titulo: 'Mes pasado', total: ganMesPasado, lista: listaMesPasado }
   };
   const infoPeriodo = mapaPeriodos[periodoGanancia] || mapaPeriodos.hoy;
-  const pedidoRuta = enCurso[0] || disponibles[0] || null;
-  const coordsRuta = pedidoRuta ? String(pedidoRuta.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) : null;
-  const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
-  const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
+    const listaActivosMapa = enCurso.length > 0 ? enCurso : disponibles;
+  const puntosClientes = listaActivosMapa
+    .map((ped) => {
+      const m = String(ped.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      return m ? { lat: Number(m[1]), lng: Number(m[2]), num: ped.numero_pedido } : null;
+    })
+    .filter(Boolean);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
@@ -532,10 +577,12 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           <MapaFondoGlovo
             lat={ubicacionRider.lat}
             lng={ubicacionRider.lng}
-            destLat={destLat}
-            destLng={destLng}
+            clientesPts={puntosClientes}
+            sLat={coordsLocal.lat}
+            sLng={coordsLocal.lng}
           />
         ) : (
+          
           <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: '#64748B', fontSize: 12, fontWeight: '800' }}>🛰️ GPS ACTIVO ({ubicacionRider.lat.toFixed(4)}, {ubicacionRider.lng.toFixed(4)})</Text>
           </View>
@@ -543,7 +590,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       </View>
 
       {/* PÍLDORA FLOTANTE SUPERIOR ESTILO GLOVO */}
-      <View style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
+            <View pointerEvents="box-none" style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
         <TouchableOpacity
           onPress={() => setEnLineaRider(!enLineaRider)}
           style={{
