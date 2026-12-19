@@ -439,7 +439,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
   const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
 
-  const htmlMapaGlovo = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  const htmlMapaGlovo =  `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
   <link rel="stylesheet" href="${uCss}"/>
   <script src="${uJs}"></script>
     <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
@@ -456,7 +456,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       var line = L.polyline([[rLat, rLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
       map.fitBounds(line.getBounds(), { padding: [50, 50] });
     }
-</script></body></html>`, [ubicacionRider.lat, ubicacionRider.lng, destLat, destLng]);
+</script></body></html>`;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
       {modalAviso}
@@ -465,6 +465,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '54%', backgroundColor: '#0B0F17' }}>
         {Platform.OS === 'web' ? (
           <iframe
+            key={`${ubicacionRider.lat.toFixed(4)}-${ubicacionRider.lng.toFixed(4)}-${destLat || 0}`}
             srcDoc={htmlMapaGlovo}
             style={{ width: '100%', height: '100%', border: 'none' }}
             title="Mapa Oriental Riders"
