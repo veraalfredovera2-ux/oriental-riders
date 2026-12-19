@@ -1146,6 +1146,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           <Text style={{ color: '#9CA3AF', fontWeight: '900' }}>Cerrar sesión</Text>
         </TouchableOpacity>
       </ScrollView>
+          )}
     </SafeAreaView>
   );
 }
