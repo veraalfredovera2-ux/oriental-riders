@@ -255,21 +255,6 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto,
   );
 });
 
-          borderRadius: 22,
-          backgroundColor: 'rgba(15, 23, 42, 0.95)',
-          borderWidth: 1.5,
-          borderColor: DORADO,
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 40
-        }}
-      >
-        <Text style={{ fontSize: 20 }}>🎯</Text>
-      </TouchableOpacity>
-    </View>
-  );
-});
-
 export default function App() {
   const [rider, setRider] = useState(null);
   const [telefono, setTelefono] = useState('');
