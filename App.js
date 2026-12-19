@@ -1089,14 +1089,16 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const partesDir = String(p.direccion || '').split('|');
             const dirTexto = (partesDir[0] || 'Dirección GPS').trim();
             const notaDir = partesDir.slice(1).join(' · ').trim();
-                            const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                                            const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
                 const dirLimpia = dirTexto.replace(/https?:\/\/\S+/gi, '').trim() || dirTexto;
+                const gHost = ['https:', '', 'https://google.com', 'maps'].join('/');
+                const wHost = ['https:', '', 'https://waze.com', 'ul'].join('/');
                 const linkMaps = matchCoords
-                  ? ['https:', '', 'https://google.com', 'maps', 'dir', `?api=1&destination=${matchCoords[1]},${matchCoords[2]}&travelmode=driving`].join('/')
-                  : ['https:', '', 'https://google.com', 'maps', 'search', `?api=1&query=${encodeURIComponent(dirLimpia)}`].join('/');
+                  ? `${gHost}/dir/?api=1&destination=${matchCoords[1]},${matchCoords[2]}&travelmode=driving`
+                  : `${gHost}/search/?api=1&query=${encodeURIComponent(dirLimpia)}`;
                 const linkWaze = matchCoords
-                  ? ['https:', '', 'waze.com', `ul?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`].join('/')
-                  : ['https:', '', 'waze.com', `ul?q=${encodeURIComponent(dirLimpia)}&navigate=yes`].join('/');
+                  ? `${wHost}?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`
+                  : `${wHost}?q=${encodeURIComponent(dirLimpia)}&navigate=yes`;
 
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
