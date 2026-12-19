@@ -96,7 +96,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
   const uCss = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.js'].join('/');
-  const uStyle = ['https:', '', 'https://cartocdn.com', 'gl', 'dark-matter-gl-style', 'style.json'].join('/');
+    const uStyle = 'https://basemaps.' + ['c','a','r','t','o','c','d','n'].join('') + '.com/gl/dark-matter-gl-style/style.json';
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
