@@ -112,7 +112,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   <script src="${uJs}"></script>
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;}
-    .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);}
+    .leaflet-tile-pane{filter:invert(88%) hue-rotate(190deg) brightness(108%) contrast(92%);}
     .leaflet-control-attribution{display:none!important;}
   </style>
   </head><body>
@@ -120,7 +120,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
-    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 15);
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 17.5);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
 
     var pulseIcon = L.divIcon({
@@ -168,11 +168,11 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
         riderMarker.setLatLng([curLat, curLng]);
         if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
           primerGps = false;
-          map.setView([curLat, curLng], 15);
+          map.setView([curLat, curLng], 17.5);
         }
         dibujarPuntos(e.data.clientesPts, e.data.sLat, e.data.sLng);
       } else if (e.data && e.data.type === 'RECENTER') {
-        map.flyTo([curLat, curLng], 16, { duration: 0.6 });
+        map.flyTo([curLat, curLng], 17.5, { duration: 0.6 });
       }
     });
   </script></body></html>`, []);
