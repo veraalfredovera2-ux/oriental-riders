@@ -96,8 +96,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
   const uCss = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.js'].join('/');
-      const tileHost = 'https://a.basemaps.' + ['c','a','r','t','o','c','d','n'].join('') + '.com/dark_all/{z}/{x}/{y}@2x.png';
-
+    const tileHost = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
@@ -113,7 +112,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#18222d;}
     .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important;}
-    .maplibregl-canvas{filter:brightness(1.35) contrast(1.08) saturate(1.4) hue-rotate(-14deg);}
+        .maplibregl-canvas{filter:invert(92%) hue-rotate(192deg) brightness(96%) contrast(105%) saturate(135%);}
   </style>
   </head><body>
   <div id="map"></div>
