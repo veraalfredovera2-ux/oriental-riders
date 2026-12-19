@@ -110,10 +110,11 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
   <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
   </head><body><div id="map"></div><script>
     var curLat=${lat}, curLng=${lng};
-    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 15);
+    var primerGps = (curLat === -12.0464 && curLng === -77.0428);
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 16);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
-    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize: new Array(22, 22), iconAnchor: new Array(11, 11) });
-    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon }).addTo(map);
+    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:26px;height:26px;border-radius:50%;background:rgba(59,130,246,0.38);display:flex;align-items:center;justify-content:center;"><div style="width:14px;height:14px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 8px #3B82F6;"></div></div>', iconSize: new Array(26, 26), iconAnchor: new Array(13, 13) });
+    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
     var destMarker = null, routeLine = null;
 
     function dibujarDestino(dLat, dLng) {
@@ -131,6 +132,10 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
       if (e.data && e.data.type === 'UPDATE_POS') {
         curLat = e.data.lat; curLng = e.data.lng;
         riderMarker.setLatLng([curLat, curLng]);
+        if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
+          primerGps = false;
+          map.setView([curLat, curLng], 16);
+        }
         dibujarDestino(e.data.destLat, e.data.destLng);
       } else if (e.data && e.data.type === 'RECENTER') {
         map.setView([curLat, curLng], 16);
@@ -139,12 +144,37 @@ const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
   </script></body></html>`, []);
 
   return (
-    <iframe
-      ref={iframeRef}
-      srcDoc={htmlInicial}
-      style={{ width: '100%', height: '100%', border: 'none' }}
-      title="Mapa Oriental Riders"
-    />
+    <View style={{ flex: 1, position: 'relative' }}>
+      <iframe
+        ref={iframeRef}
+        srcDoc={htmlInicial}
+        style={{ width: '100%', height: '100%', border: 'none' }}
+        title="Mapa Oriental Riders"
+      />
+      <TouchableOpacity
+        onPress={() => {
+          if (iframeRef.current && iframeRef.current.contentWindow) {
+            iframeRef.current.contentWindow.postMessage({ type: 'RECENTER' }, '*');
+          }
+        }}
+        style={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          borderWidth: 1.5,
+          borderColor: DORADO,
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 40
+        }}
+      >
+        <Text style={{ fontSize: 20 }}>🎯</Text>
+      </TouchableOpacity>
+    </View>
   );
 });
 
