@@ -1100,9 +1100,6 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   ? baseWaze + '?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
                   : baseWaze + '?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
 
-                  ? `${wHost}?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`
-                  : `${wHost}?q=${encodeURIComponent(dirLimpia)}&navigate=yes`;
-
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
             const primerNombreCli = String(p.perfiles?.nombre_completo || 'Cliente').trim().split(/\s+/)[0];
