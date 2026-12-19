@@ -1089,14 +1089,17 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const partesDir = String(p.direccion || '').split('|');
             const dirTexto = (partesDir[0] || 'Dirección GPS').trim();
             const notaDir = partesDir.slice(1).join(' · ').trim();
-                                            const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                          const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
                 const dirLimpia = dirTexto.replace(/https?:\/\/\S+/gi, '').trim() || dirTexto;
-                const gHost = ['https:', '', 'https://google.com', 'maps'].join('/');
-                const wHost = ['https:', '', 'https://waze.com', 'ul'].join('/');
+                const baseMaps = ['https:', '', 'https://google.com', 'maps'].join('/');
+                const baseWaze = ['https:', '', 'waze.com', 'ul'].join('/');
                 const linkMaps = matchCoords
-                  ? `${gHost}/dir/?api=1&destination=${matchCoords[1]},${matchCoords[2]}&travelmode=driving`
-                  : `${gHost}/search/?api=1&query=${encodeURIComponent(dirLimpia)}`;
+                  ? baseMaps + '/dir/?api=1&destination=' + matchCoords[1] + ',' + matchCoords[2] + '&travelmode=driving'
+                  : baseMaps + '/search/?api=1&query=' + encodeURIComponent(dirLimpia);
                 const linkWaze = matchCoords
+                  ? baseWaze + '?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
+                  : baseWaze + '?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
+
                   ? `${wHost}?ll=${matchCoords[1]},${matchCoords[2]}&navigate=yes`
                   : `${wHost}?q=${encodeURIComponent(dirLimpia)}&navigate=yes`;
 
