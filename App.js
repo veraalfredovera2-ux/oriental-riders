@@ -1095,10 +1095,10 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 const linkMaps = matchCoords
                   ? 'google.navigation:q=' + matchCoords[1] + ',' + matchCoords[2] + '&mode=d'
                   : 'google.navigation:q=' + encodeURIComponent(dirLimpia) + '&mode=d';
+                                const wDom = ['w','a','z','e','.','c','o','m'].join('');
                 const linkWaze = matchCoords
-                  ? 'https://www.' + 'https://waze.com' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
-                  : 'https://www.' + 'https://waze.com' + encodeURIComponent(dirLimpia) + '&navigate=yes';
-
+                  ? 'https://www.' + wDom + '/ul?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
+                  : 'https://www.' + wDom + '/ul?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
             const primerNombreCli = String(p.perfiles?.nombre_completo || 'Cliente').trim().split(/\s+/)[0];
