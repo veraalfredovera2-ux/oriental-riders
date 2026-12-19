@@ -462,7 +462,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             destLat={destLat}
             destLng={destLng}
             direccionTexto={pedidoRuta?.direccion || ''}
-            sucursalTexto={pedidoRuta?.sucursales?.direccion || ''}
+                        sucursalTexto={
+              (typeof sucursalesLista !== 'undefined' && Array.isArray(sucursalesLista)
+                ? sucursalesLista.find((s) => Number(s.id) === Number(pedidoRuta?.sucursal_id || rider?.sucursal_id))?.direccion
+                : '') || ''
+            }
           />
         ) : (
           <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
