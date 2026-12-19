@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { SafeAreaView, View, Text, ScrollView, TouchableOpacity, TextInput, Image, Linking, Platform, StatusBar, Modal, Vibration } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -439,7 +439,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
   const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
 
-  const htmlMapaGlovo = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  const htmlMapaGlovo = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
   <link rel="stylesheet" href="${uCss}"/>
   <script src="${uJs}"></script>
     <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
@@ -456,8 +456,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       var line = L.polyline([[rLat, rLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
       map.fitBounds(line.getBounds(), { padding: [50, 50] });
     }
-  </script></body></html>`;
-
+</script></body></html>`, [ubicacionRider.lat, ubicacionRider.lng, destLat, destLng]);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
       {modalAviso}
