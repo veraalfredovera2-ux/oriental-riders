@@ -92,9 +92,10 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
   if (!r.ok) throw new Error(data.message || 'Error en servidor');
   return data;
 }
-          const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto, sucursalTexto }) => {
+const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto, sLat, sLng }) => {
   const iframeRef = useRef(null);
-  const [coordsGeocod, setCoordsGeocod] = useState({ cLat: null, cLng: null, sLat: null, sLng: null });
+  const [cLatFinal, setCLatFinal] = useState(destLat);
+  const [cLngFinal, setCLngFinal] = useState(destLng);
   const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
   const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
@@ -102,65 +103,38 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
 
   useEffect(() => {
     let cancelado = false;
-    const resolverDirecciones = async () => {
-      let finalCLat = destLat;
-      let finalCLng = destLng;
-      let finalSLat = null;
-      let finalSLng = null;
-
-      if ((finalCLat === null || finalCLng === null) && direccionTexto) {
+    const resolverCliente = async () => {
+      if (destLat !== null && destLng !== null) {
+        if (!cancelado) { setCLatFinal(destLat); setCLngFinal(destLng); }
+        return;
+      }
+      if (direccionTexto) {
         try {
           const limpio = String(direccionTexto).split('|')[0].replace(/Ref:.*/i, '').trim();
           const res = await fetch(`${uNom}?format=json&limit=1&q=${encodeURIComponent(limpio)}`);
           const data = await res.json();
-          if (Array.isArray(data) && data[0]) {
-            finalCLat = Number(data[0].lat);
-            finalCLng = Number(data[0].lon);
+          if (!cancelado && Array.isArray(data) && data[0]) {
+            setCLatFinal(Number(data[0].lat));
+            setCLngFinal(Number(data[0].lon));
           }
         } catch (_) {}
-      }
-
-      if (sucursalTexto) {
-        try {
-          const coordsSuc = String(sucursalTexto).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-          if (coordsSuc) {
-            finalSLat = Number(coordsSuc[1]);
-            finalSLng = Number(coordsSuc[2]);
-          } else {
-            const resS = await fetch(`${uNom}?format=json&limit=1&q=${encodeURIComponent(sucursalTexto)}`);
-            const dataS = await resS.json();
-            if (Array.isArray(dataS) && dataS[0]) {
-              finalSLat = Number(dataS[0].lat);
-              finalSLng = Number(dataS[0].lon);
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (!cancelado) {
-        setCoordsGeocod({ cLat: finalCLat, cLng: finalCLng, sLat: finalSLat, sLng: finalSLng });
+      } else if (!cancelado) {
+        setCLatFinal(null);
+        setCLngFinal(null);
       }
     };
-    resolverDirecciones();
+    resolverCliente();
     return () => { cancelado = true; };
-  }, [destLat, destLng, direccionTexto, sucursalTexto]);
+  }, [destLat, destLng, direccionTexto]);
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
-        {
-          type: 'UPDATE_POS',
-          lat,
-          lng,
-          cLat: coordsGeocod.cLat,
-          cLng: coordsGeocod.cLng,
-          sLat: coordsGeocod.sLat,
-          sLng: coordsGeocod.sLng
-        },
+        { type: 'UPDATE_POS', lat, lng, cLat: cLatFinal, cLng: cLngFinal, sLat, sLng },
         '*'
       );
     }
-  }, [lat, lng, coordsGeocod]);
+  }, [lat, lng, cLatFinal, cLngFinal, sLat, sLng]);
 
   const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
   <link rel="stylesheet" href="${uCss}"/>
@@ -169,21 +143,14 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;}
     .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);}
     .leaflet-control-attribution{display:none!important;}
-    #btnCenter{position:fixed;top:16px;right:16px;width:46px;height:46px;border-radius:23px;background:rgba(15,23,42,0.95);border:2px solid #F5B841;color:#FFF;font-size:21px;display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.6);}
-    #btnCenter:active{transform:scale(0.92);}
   </style>
   </head><body>
   <div id="map"></div>
-  <button id="btnCenter" onclick="centrarGps()">🎯</button>
   <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
     var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 16);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
-
-    function centrarGps() {
-      map.flyTo([curLat, curLng], 16, { duration: 0.7 });
-    }
 
     var pulseIcon = L.divIcon({
       className: '',
@@ -228,20 +195,46 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
           map.setView([curLat, curLng], 16);
         }
         dibujarPuntos(e.data.cLat, e.data.cLng, e.data.sLat, e.data.sLng);
+      } else if (e.data && e.data.type === 'RECENTER') {
+        map.setView([curLat, curLng], 16);
       }
     });
   </script></body></html>`, []);
 
   return (
-    <iframe
-      ref={iframeRef}
-      srcDoc={htmlInicial}
-      style={{ width: '100%', height: '100%', border: 'none' }}
-      title="Mapa Oriental Riders"
-    />
+    <View style={{ flex: 1, position: 'relative' }}>
+      <iframe
+        ref={iframeRef}
+        srcDoc={htmlInicial}
+        style={{ width: '100%', height: '100%', border: 'none' }}
+        title="Mapa Oriental Riders"
+      />
+      <TouchableOpacity
+        onPress={() => {
+          if (iframeRef.current && iframeRef.current.contentWindow) {
+            iframeRef.current.contentWindow.postMessage({ type: 'RECENTER' }, '*');
+          }
+        }}
+        style={{
+          position: 'absolute',
+          top: 16,
+          right: 16,
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: 'rgba(15, 23, 42, 0.96)',
+          borderWidth: 2,
+          borderColor: DORADO,
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 999
+        }}
+      >
+        <Text style={{ fontSize: 22 }}>🎯</Text>
+      </TouchableOpacity>
+    </View>
   );
 });
-
 
 export default function App() {
   const [rider, setRider] = useState(null);
@@ -272,6 +265,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
     const [panelMinimizado, setPanelMinimizado] = useState(false);
   const touchStartYRef = useRef(0);
+    const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
   
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -600,11 +594,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             destLat={destLat}
             destLng={destLng}
             direccionTexto={pedidoRuta?.direccion || ''}
-                        sucursalTexto={
-              (typeof sucursalesLista !== 'undefined' && Array.isArray(sucursalesLista)
-                ? sucursalesLista.find((s) => Number(s.id) === Number(pedidoRuta?.sucursal_id || rider?.sucursal_id))?.direccion
-                : '') || ''
-            }
+                                    sLat={coordsLocal.lat}
+            sLng={coordsLocal.lng}
+
           />
         ) : (
           <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
