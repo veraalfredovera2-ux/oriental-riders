@@ -296,20 +296,21 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => []),
-            api('config_sistema?id=eq.1&select=id,local_lat,local_lng').catch(() => [])
+          api('configuracion_pagos?select=id,local_lat,local_lng').catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
       if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
-            if (Array.isArray(cfgSis) && cfgSis.length > 0) {
+                  if (Array.isArray(cfgSis) && cfgSis.length > 0) {
         const sucIdObjetivo = Number(rider?.sucursal_id || 1);
         const filaSuc =
-                    cfgSis.find((r) => Number(r.id) === sucIdObjetivo && r.local_lat && r.local_lng) ||
+          cfgSis.find((r) => Number(r.id) === sucIdObjetivo && r.local_lat && r.local_lng) ||
           cfgSis.find((r) => r.local_lat && r.local_lng);
         if (filaSuc) {
           setCoordsLocal({ lat: Number(filaSuc.local_lat), lng: Number(filaSuc.local_lng) });
         }
-            }
+      }
+
       const lista = Array.isArray(peds) ? peds : [];
       const disp = lista.filter(p => p.tipo_entrega === 'DELIVERY' && p.estado === 'Listo' && !p.rider_id && Number(p.sucursal_id || 1) === Number(rider.sucursal_id || 1));
       if (idsDisponiblesRef.current === null) {
