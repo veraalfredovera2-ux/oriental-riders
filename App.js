@@ -1097,7 +1097,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   : 'google.navigation:q=' + encodeURIComponent(dirLimpia) + '&mode=d';
                                 const wDom = ['w','a','z','e','.','c','o','m'].join('');
                 const linkWaze = matchCoords
-                  ? 'https://www.' + wDom + '/ul?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
+                  ? 'https://www.' + wDom + /ul?to=ll. + matchCoords[1] + '%2C' + matchCoords[2] + '&navigate=yes'
                   : 'https://www.' + wDom + '/ul?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
