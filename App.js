@@ -94,9 +94,10 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
 }
 const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const iframeRef = useRef(null);
-  const uCss = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.css'].join('/');
-  const uJs = ['https:', '', 'unpkg.com', 'maplibre-gl@4.7.1', 'dist', 'maplibre-gl.js'].join('/');
-    const tileHost = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
+  const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
+  const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
+  const uRot = ['https:', '', 'unpkg.com', 'leaflet-rotate@0.2.8', 'dist', 'leaflet-rotate-src.js'].join('/');
+  const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
@@ -110,61 +111,59 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=no"/>
   <link rel="stylesheet" href="${uCss}"/>
   <script src="${uJs}"></script>
+  <script src="${uRot}"></script>
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#18222d;}
-    .maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important;}
-        .maplibregl-canvas{filter:grayscale(100%) invert(88%) sepia(24%) hue-rotate(175deg) saturate(180%) brightness(95%) contrast(108%);}
-        
+    .leaflet-tile-pane{filter:grayscale(100%) invert(88%) sepia(24%) hue-rotate(175deg) saturate(180%) brightness(95%) contrast(108%);}
+    .leaflet-control-attribution,.leaflet-control-rotate{display:none!important;}
   </style>
   </head><body>
   <div id="map"></div>
   <script>
     var curLat=${lat}, curLng=${lng};
     var primerGps = (curLat === -12.0464 && curLng === -77.0428);
-        var map = new maplibregl.Map({
-            style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: 'raster',
-            tiles: ['${tileHost}'],
-            tileSize: 256
-          }
-        },
-        layers: [{ id: 'osm-layer', type: 'raster', source: 'osm' }]
-      },
-      center: [curLng, curLat],
-      zoom: 17.2,
-      pitch: 0,
-      bearing: 0,
-      touchZoomRotate: true,
-      dragRotate: true,
-      attributionControl: false
+    var map = L.map('map', {
+      zoomControl: false,
+      zoomSnap: 0.25,
+      rotate: true,
+      touchRotate: true
+    }).setView([curLat, curLng], 17.2);
+    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
+
+    var pulseIcon = L.divIcon({
+      className: '',
+      html: '<div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:15px;height:15px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 10px #3B82F6;"></div></div>',
+      iconSize: new Array(28, 28),
+      iconAnchor: new Array(14, 14)
     });
-
-    var riderEl = document.createElement('div');
-    riderEl.innerHTML = '<div style="width:30px;height:30px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:16px;height:16px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 12px #3B82F6;"></div></div>';
-    var riderMarker = new maplibregl.Marker({ element: riderEl }).setLngLat([curLng, curLat]).addTo(map);
-
+    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
     var shopMarker = null;
     var clientMarkers = [];
 
     function dibujarPuntos(listaCli, sLat, sLng) {
-      if (shopMarker) { shopMarker.remove(); shopMarker = null; }
-      clientMarkers.forEach(function(m) { m.remove(); });
+      if (shopMarker) { map.removeLayer(shopMarker); shopMarker = null; }
+      clientMarkers.forEach(function(m) { map.removeLayer(m); });
       clientMarkers = [];
 
       if (sLat !== null && sLng !== null) {
-        var shopEl = document.createElement('div');
-        shopEl.innerHTML = '<div style="width:36px;height:36px;border-radius:18px;background:#34D399;border:2.5px solid #064E3B;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">🏪</div>';
-        shopMarker = new maplibregl.Marker({ element: shopEl, offset: [-14, 0] }).setLngLat([sLng, sLat]).addTo(map);
+        var shopIcon = L.divIcon({
+          className: '',
+          html: '<div style="width:36px;height:36px;border-radius:18px;background:#34D399;border:2.5px solid #064E3B;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">🏪</div>',
+          iconSize: new Array(36, 36),
+          iconAnchor: new Array(34, 18)
+        });
+        shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 950 }).addTo(map);
       }
 
       if (Array.isArray(listaCli)) {
         listaCli.forEach(function(c) {
-          var cliEl = document.createElement('div');
-          cliEl.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div><div style="background:#111827;color:#F5B841;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;margin-top:2px;border:1px solid #F5B841;">#' + (c.num || '') + '</div></div>';
-          var mk = new maplibregl.Marker({ element: cliEl }).setLngLat([c.lng, c.lat]).addTo(map);
+          var clientIcon = L.divIcon({
+            className: '',
+            html: '<div style="display:flex;flex-direction:column;align-items:center;"><div style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div><div style="background:#111827;color:#F5B841;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px;margin-top:2px;border:1px solid #F5B841;">#' + (c.num || '') + '</div></div>',
+            iconSize: new Array(54, 48),
+            iconAnchor: new Array(27, 17)
+          });
+          var mk = L.marker([c.lat, c.lng], { icon: clientIcon, zIndexOffset: 900 }).addTo(map);
           clientMarkers.push(mk);
         });
       }
@@ -173,14 +172,15 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
     window.addEventListener('message', function(e) {
       if (e.data && e.data.type === 'UPDATE_POS') {
         curLat = e.data.lat; curLng = e.data.lng;
-        riderMarker.setLngLat([curLng, curLat]);
+        riderMarker.setLatLng([curLat, curLng]);
         if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
           primerGps = false;
-          map.jumpTo({ center: [curLng, curLat], zoom: 17.2 });
+          map.setView([curLat, curLng], 17.2);
         }
         dibujarPuntos(e.data.clientesPts, e.data.sLat, e.data.sLng);
       } else if (e.data && e.data.type === 'RECENTER') {
-        map.easeTo({ center: [curLng, curLat], zoom: 17.2, bearing: 0, pitch: 0, duration: 550 });
+        if (map.setBearing) map.setBearing(0);
+        map.flyTo([curLat, curLng], 17.2, { duration: 0.6 });
       }
     });
   </script></body></html>`, []);
