@@ -346,8 +346,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           if (ptsCfg !== undefined) setPuntosPorEntrega(Number(ptsCfg));
         }
       }
-    } catch (e) { setAviso({ t: 'Error cargando pedidos', m: e.message }); }
-  }
+        } catch (e) {
+      if (!String(e?.message || '').toLowerCase().includes('fetch')) {
+        setAviso({ t: 'Error cargando pedidos', m: e.message });
+      }
+    }
     async function ingresar() {
     const tel = limpiarTel(telefono);
     if (tel.length < 6 || !password.trim()) return setAviso({ t: 'Campos requeridos', m: 'Ingresa tu teléfono y contraseña asignada.' });
