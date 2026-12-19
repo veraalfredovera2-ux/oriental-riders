@@ -92,6 +92,61 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
   if (!r.ok) throw new Error(data.message || 'Error en servidor');
   return data;
 }
+const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng }) => {
+  const iframeRef = useRef(null);
+  const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
+  const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
+  const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
+
+  useEffect(() => {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      iframeRef.current.contentWindow.postMessage({ type: 'UPDATE_POS', lat, lng, destLat, destLng }, '*');
+    }
+  }, [lat, lng, destLat, destLng]);
+
+  const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
+  <link rel="stylesheet" href="${uCss}"/>
+  <script src="${uJs}"></script>
+  <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
+  </head><body><div id="map"></div><script>
+    var curLat=${lat}, curLng=${lng};
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 15);
+    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
+    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize: new Array(22, 22), iconAnchor: new Array(11, 11) });
+    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon }).addTo(map);
+    var destMarker = null, routeLine = null;
+
+    function dibujarDestino(dLat, dLng) {
+      if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+      if (dLat !== null && dLng !== null) {
+        var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize: new Array(80, 26), iconAnchor: new Array(40, 13) });
+        destMarker = L.marker([dLat, dLng], { icon: destIcon }).addTo(map);
+        routeLine = L.polyline([[curLat, curLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
+      }
+    }
+    dibujarDestino(${destLat !== null ? destLat : 'null'}, ${destLng !== null ? destLng : 'null'});
+
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'UPDATE_POS') {
+        curLat = e.data.lat; curLng = e.data.lng;
+        riderMarker.setLatLng([curLat, curLng]);
+        dibujarDestino(e.data.destLat, e.data.destLng);
+      } else if (e.data && e.data.type === 'RECENTER') {
+        map.setView([curLat, curLng], 16);
+      }
+    });
+  </script></body></html>`, []);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      srcDoc={htmlInicial}
+      style={{ width: '100%', height: '100%', border: 'none' }}
+      title="Mapa Oriental Riders"
+    />
+  );
+});
 
 export default function App() {
   const [rider, setRider] = useState(null);
@@ -120,7 +175,8 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [comisionesActivas, setComisionesActivas] = useState(true);
   const [enLineaRider, setEnLineaRider] = useState(true);
   const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
-
+  const [panelMinimizado, setPanelMinimizado] = useState(false);
+  
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
       const watchId = navigator.geolocation.watchPosition(
