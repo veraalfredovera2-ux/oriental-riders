@@ -242,16 +242,19 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [panelMinimizado, setPanelMinimizado] = useState(false);
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
-  
+    
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      const watchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          setUbicacionRider({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        },
-        () => {},
-        { enableHighAccuracy: true, maximumAge: 10000 }
-      );
+      const opts = { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 };
+      const onPos = (pos) => {
+        setUbicacionRider((prev) => {
+          const esDefecto = prev.lat === -12.0464 && prev.lng === -77.0428;
+          if (!esDefecto && pos.coords.accuracy && pos.coords.accuracy > 80) return prev;
+          return { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        });
+      };
+      navigator.geolocation.getCurrentPosition(onPos, () => {}, opts);
+      const watchId = navigator.geolocation.watchPosition(onPos, () => {}, opts);
       return () => navigator.geolocation.clearWatch(watchId);
     }
   }, []);
@@ -341,7 +344,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           if (ptsCfg !== undefined) setPuntosPorEntrega(Number(ptsCfg));
         }
       }
-    } catch (e) { setAviso({ t: 'Error cargando pedidos', m: e.message }); }
+        } catch (e) {
+      if (!String(e?.message || '').toLowerCase().includes('fetch')) {
+        setAviso({ t: 'Error cargando pedidos', m: e.message });
+      }
+    }
   }
     async function ingresar() {
     const tel = limpiarTel(telefono);
