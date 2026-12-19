@@ -433,8 +433,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 
     const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
   const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
-  const uTile = ['https:', '', '{s}.basemaps.cartocdn.com', 'dark_all', '{z}', '{x}', '{y}{r}.png'].join('/');
-
+    const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
   const pedidoRuta = enCurso[0] || disponibles[0] || null;
   const coordsRuta = pedidoRuta ? String(pedidoRuta.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) : null;
   const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
@@ -443,7 +442,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const htmlMapaGlovo = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
   <link rel="stylesheet" href="${uCss}"/>
   <script src="${uJs}"></script>
-  <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-control-attribution{display:none!important;}</style>
+    <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
   </head><body><div id="map"></div><script>
     var rLat=${ubicacionRider.lat}, rLng=${ubicacionRider.lng};
     var dLat=${destLat !== null ? destLat : 'null'}, dLng=${destLng !== null ? destLng : 'null'};
