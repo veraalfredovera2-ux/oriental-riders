@@ -175,7 +175,8 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [comisionesActivas, setComisionesActivas] = useState(true);
   const [enLineaRider, setEnLineaRider] = useState(true);
   const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
-  const [panelMinimizado, setPanelMinimizado] = useState(false);
+    const [panelMinimizado, setPanelMinimizado] = useState(false);
+  const touchStartYRef = useRef(0);
   
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -486,45 +487,23 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     mes_pasado: { titulo: 'Mes pasado', total: ganMesPasado, lista: listaMesPasado }
   };
   const infoPeriodo = mapaPeriodos[periodoGanancia] || mapaPeriodos.hoy;
-
-    const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
-  const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
-    const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
   const pedidoRuta = enCurso[0] || disponibles[0] || null;
   const coordsRuta = pedidoRuta ? String(pedidoRuta.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) : null;
   const destLat = coordsRuta ? Number(coordsRuta[1]) : null;
   const destLng = coordsRuta ? Number(coordsRuta[2]) : null;
 
-  const htmlMapaGlovo =  `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-  <link rel="stylesheet" href="${uCss}"/>
-  <script src="${uJs}"></script>
-    <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;} .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);} .leaflet-control-attribution{display:none!important;}</style>
-  </head><body><div id="map"></div><script>
-    var rLat=${ubicacionRider.lat}, rLng=${ubicacionRider.lng};
-    var dLat=${destLat !== null ? destLat : 'null'}, dLng=${destLng !== null ? destLng : 'null'};
-    var map = L.map('map', { zoomControl: false }).setView([rLat, rLng], 15);
-    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
-        var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize: new Array(22, 22), iconAnchor: new Array(11, 11) });
-    L.marker([rLat, rLng], { icon: pulseIcon }).addTo(map);
-    if (dLat !== null && dLng !== null) {
-          var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize: new Array(80, 26), iconAnchor: new Array(40, 13) });
-      L.marker([dLat, dLng], { icon: destIcon }).addTo(map);
-      var line = L.polyline([[rLat, rLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
-      map.fitBounds(line.getBounds(), { padding: [50, 50] });
-    }
-</script></body></html>`;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0F17', paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) : 0 }}>
       {modalAviso}
 
-      {/* MAPA OSCURO ESTILO GLOVO DE FONDO */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '54%', backgroundColor: '#0B0F17' }}>
+      {/* MAPA OSCURO ESTILO GLOVO A PANTALLA COMPLETA (SIN PESTAÑEO NI REBOTE DE ZOOM) */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0B0F17' }}>
         {Platform.OS === 'web' ? (
-          <iframe
-            key={`${ubicacionRider.lat.toFixed(4)}-${ubicacionRider.lng.toFixed(4)}-${destLat || 0}`}
-            srcDoc={htmlMapaGlovo}
-            style={{ width: '100%', height: '100%', border: 'none' }}
-            title="Mapa Oriental Riders"
+          <MapaFondoGlovo
+            lat={ubicacionRider.lat}
+            lng={ubicacionRider.lng}
+            destLat={destLat}
+            destLng={destLng}
           />
         ) : (
           <View style={{ flex: 1, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center' }}>
@@ -559,21 +538,70 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         </TouchableOpacity>
       </View>
 
-      {/* PANEL DESLIZABLE INFERIOR (BOTTOM SHEET ESTILO GLOVO) */}
-      <ScrollView
-        style={{ flex: 1, marginTop: 155 }}
-        contentContainerStyle={{
-          backgroundColor: FONDO,
-          borderTopLeftRadius: 26,
-          borderTopRightRadius: 26,
-          borderTopWidth: 1.5,
-          borderColor: DORADO,
-          padding: 16,
-          paddingBottom: 40,
-          minHeight: '75%'
-        }}
-      >
-        <View style={{ width: 42, height: 4, borderRadius: 2, backgroundColor: '#4B5563', alignSelf: 'center', marginBottom: 12 }} />
+      {/* PANEL DESLIZABLE INFERIOR (DESLIZA HACIA ABAJO O TOCA PARA VER EL MAPA COMPLETO) */}
+      {panelMinimizado ? (
+        <View
+          onTouchStart={(e) => { touchStartYRef.current = e.nativeEvent.pageY; }}
+          onTouchEnd={(e) => {
+            if (touchStartYRef.current - e.nativeEvent.pageY > 25) setPanelMinimizado(false);
+          }}
+          style={{ position: 'absolute', bottom: 16, left: 16, right: 16, zIndex: 30 }}
+        >
+          <TouchableOpacity
+            onPress={() => setPanelMinimizado(false)}
+            style={{
+              backgroundColor: 'rgba(15, 23, 42, 0.96)',
+              borderRadius: 20,
+              borderWidth: 1.5,
+              borderColor: DORADO,
+              paddingVertical: 14,
+              paddingHorizontal: 18,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}
+          >
+            <View>
+              <Text style={{ color: DORADO, fontWeight: '900', fontSize: 13 }}>⬆️ DESLIZA O TOCA PARA SUBIR PANEL</Text>
+              <Text style={{ color: '#9CA3AF', fontSize: 11 }}>
+                {rider?.nombre || 'Rider'} • {enCurso.length > 0 ? `🛵 ${enCurso.length} en ruta` : `📦 ${disponibles.length} listos`}
+              </Text>
+            </View>
+            <View style={{ backgroundColor: ROJO, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 }}>
+              <Text style={{ color: '#FFF', fontWeight: '900', fontSize: 11 }}>ABRIR</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <ScrollView
+          style={{ flex: 1, marginTop: 155 }}
+          contentContainerStyle={{
+            backgroundColor: FONDO,
+            borderTopLeftRadius: 26,
+            borderTopRightRadius: 26,
+            borderTopWidth: 1.5,
+            borderColor: DORADO,
+            padding: 16,
+            paddingBottom: 40,
+            minHeight: '75%'
+          }}
+        >
+          {/* Zona táctil superior: desliza hacia abajo o toca para esconder el panel */}
+          <View
+            onTouchStart={(e) => { touchStartYRef.current = e.nativeEvent.pageY; }}
+            onTouchEnd={(e) => {
+              if (e.nativeEvent.pageY - touchStartYRef.current > 25) setPanelMinimizado(true);
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => setPanelMinimizado(true)}
+              style={{ alignItems: 'center', paddingVertical: 8, marginBottom: 8 }}
+            >
+              <View style={{ width: 48, height: 5, borderRadius: 3, backgroundColor: DORADO, marginBottom: 4 }} />
+              <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '800' }}>⬇️ DESLIZA HACIA ABAJO PARA VER EL MAPA COMPLETO</Text>
+            </TouchableOpacity>
+          </View>
+
         <View style={{ backgroundColor: TARJETA, borderWidth: 1.5, borderColor: DORADO, borderRadius: 16, padding: 14, marginBottom: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
