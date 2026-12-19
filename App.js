@@ -92,18 +92,156 @@ async function api(ruta, metodo = 'GET', cuerpo = null) {
   if (!r.ok) throw new Error(data.message || 'Error en servidor');
   return data;
 }
-          <MapaFondoGlovo
-            lat={ubicacionRider.lat}
-            lng={ubicacionRider.lng}
-            destLat={destLat}
-            destLng={destLng}
-            direccionTexto={pedidoRuta?.direccion || ''}
-            sucursalTexto={
-              (sucursalesLista || []).find((s) => Number(s.id) === Number(pedidoRuta?.sucursal_id || rider?.sucursal_id))?.direccion ||
-              (sucursalesLista || [])[0]?.direccion ||
-              ''
+          const MapaFondoGlovo = React.memo(({ lat, lng, destLat, destLng, direccionTexto, sucursalTexto }) => {
+  const iframeRef = useRef(null);
+  const [coordsGeocod, setCoordsGeocod] = useState({ cLat: null, cLng: null, sLat: null, sLng: null });
+  const uCss = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.css'].join('/');
+  const uJs = ['https:', '', 'unpkg.com', 'leaflet@1.9.4', 'dist', 'leaflet.js'].join('/');
+  const uTile = ['https:', '', 'tile.openstreetmap.org', '{z}', '{x}', '{y}.png'].join('/');
+  const uNom = ['https:', '', 'nominatim.openstreetmap.org', 'search'].join('/');
+
+  useEffect(() => {
+    let cancelado = false;
+    const resolverDirecciones = async () => {
+      let finalCLat = destLat;
+      let finalCLng = destLng;
+      let finalSLat = null;
+      let finalSLng = null;
+
+      if ((finalCLat === null || finalCLng === null) && direccionTexto) {
+        try {
+          const limpio = String(direccionTexto).split('|')[0].replace(/Ref:.*/i, '').trim();
+          const res = await fetch(`${uNom}?format=json&limit=1&q=${encodeURIComponent(limpio)}`);
+          const data = await res.json();
+          if (Array.isArray(data) && data[0]) {
+            finalCLat = Number(data[0].lat);
+            finalCLng = Number(data[0].lon);
+          }
+        } catch (_) {}
+      }
+
+      if (sucursalTexto) {
+        try {
+          const coordsSuc = String(sucursalTexto).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+          if (coordsSuc) {
+            finalSLat = Number(coordsSuc[1]);
+            finalSLng = Number(coordsSuc[2]);
+          } else {
+            const resS = await fetch(`${uNom}?format=json&limit=1&q=${encodeURIComponent(sucursalTexto)}`);
+            const dataS = await resS.json();
+            if (Array.isArray(dataS) && dataS[0]) {
+              finalSLat = Number(dataS[0].lat);
+              finalSLng = Number(dataS[0].lon);
             }
-          />
+          }
+        } catch (_) {}
+      }
+
+      if (!cancelado) {
+        setCoordsGeocod({ cLat: finalCLat, cLng: finalCLng, sLat: finalSLat, sLng: finalSLng });
+      }
+    };
+    resolverDirecciones();
+    return () => { cancelado = true; };
+  }, [destLat, destLng, direccionTexto, sucursalTexto]);
+
+  useEffect(() => {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        {
+          type: 'UPDATE_POS',
+          lat,
+          lng,
+          cLat: coordsGeocod.cLat,
+          cLng: coordsGeocod.cLng,
+          sLat: coordsGeocod.sLat,
+          sLng: coordsGeocod.sLng
+        },
+        '*'
+      );
+    }
+  }, [lat, lng, coordsGeocod]);
+
+  const htmlInicial = useMemo(() => `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
+  <link rel="stylesheet" href="${uCss}"/>
+  <script src="${uJs}"></script>
+  <style>
+    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#0b0f17;}
+    .leaflet-tile-pane{filter:invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%);}
+    .leaflet-control-attribution{display:none!important;}
+    #btnCenter{position:fixed;top:16px;right:16px;width:46px;height:46px;border-radius:23px;background:rgba(15,23,42,0.95);border:2px solid #F5B841;color:#FFF;font-size:21px;display:flex;align-items:center;justify-content:center;z-index:9999;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.6);}
+    #btnCenter:active{transform:scale(0.92);}
+  </style>
+  </head><body>
+  <div id="map"></div>
+  <button id="btnCenter" onclick="centrarGps()">🎯</button>
+  <script>
+    var curLat=${lat}, curLng=${lng};
+    var primerGps = (curLat === -12.0464 && curLng === -77.0428);
+    var map = L.map('map', { zoomControl: false }).setView([curLat, curLng], 16);
+    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
+
+    function centrarGps() {
+      map.flyTo([curLat, curLng], 16, { duration: 0.7 });
+    }
+
+    var pulseIcon = L.divIcon({
+      className: '',
+      html: '<div style="width:28px;height:28px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:15px;height:15px;border-radius:50%;background:#3B82F6;border:3px solid #FFF;box-shadow:0 0 10px #3B82F6;"></div></div>',
+      iconSize: new Array(28, 28),
+      iconAnchor: new Array(14, 14)
+    });
+    var riderMarker = L.marker([curLat, curLng], { icon: pulseIcon, zIndexOffset: 1000 }).addTo(map);
+    var clientMarker = null, shopMarker = null;
+
+    function dibujarPuntos(cLat, cLng, sLat, sLng) {
+      if (clientMarker) { map.removeLayer(clientMarker); clientMarker = null; }
+      if (shopMarker) { map.removeLayer(shopMarker); shopMarker = null; }
+
+      if (sLat !== null && sLng !== null) {
+        var shopIcon = L.divIcon({
+          className: '',
+          html: '<div style="width:36px;height:36px;border-radius:18px;background:#34D399;border:2.5px solid #064E3B;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">🏪</div>',
+          iconSize: new Array(36, 36),
+          iconAnchor: new Array(18, 18)
+        });
+        shopMarker = L.marker([sLat, sLng], { icon: shopIcon, zIndexOffset: 850 }).addTo(map);
+      }
+
+      if (cLat !== null && cLng !== null) {
+        var clientIcon = L.divIcon({
+          className: '',
+          html: '<div style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;border:2.5px solid #111827;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.7);">👤</div>',
+          iconSize: new Array(36, 36),
+          iconAnchor: new Array(18, 18)
+        });
+        clientMarker = L.marker([cLat, cLng], { icon: clientIcon, zIndexOffset: 900 }).addTo(map);
+      }
+    }
+
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'UPDATE_POS') {
+        curLat = e.data.lat; curLng = e.data.lng;
+        riderMarker.setLatLng([curLat, curLng]);
+        if (primerGps && (curLat !== -12.0464 || curLng !== -77.0428)) {
+          primerGps = false;
+          map.setView([curLat, curLng], 16);
+        }
+        dibujarPuntos(e.data.cLat, e.data.cLng, e.data.sLat, e.data.sLng);
+      }
+    });
+  </script></body></html>`, []);
+
+  return (
+    <iframe
+      ref={iframeRef}
+      srcDoc={htmlInicial}
+      style={{ width: '100%', height: '100%', border: 'none' }}
+      title="Mapa Oriental Riders"
+    />
+  );
+});
+
 
 export default function App() {
   const [rider, setRider] = useState(null);
@@ -184,7 +322,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso,incluir_comisiones&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
-        api(`sucursales?select=id,nombre,telefono_whatsapp`),
+                api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => [])
       ]);
