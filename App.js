@@ -294,7 +294,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         api(`pedidos?select=*,perfiles!cliente_id(nombre_completo),pedido_detalles(*)&order=creado_en.desc&limit=120`),
         api(`perfiles?select=puntos,sucursal_id,nombre_completo,sueldo_base,frecuencia_pago,dia_descanso,incluir_comisiones&id=eq.${rider.id}&limit=1`),
         api(`configuracion_pagos?select=titular&limit=1`),
-                api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
+                        api('sucursales?select=id,nombre,telefono_whatsapp,direccion,latitud,longitud'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => []),
           api('configuracion_pagos?select=id,local_lat,local_lng').catch(() => [])
@@ -302,13 +302,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
       if (Array.isArray(movsPers)) setMovsBoleta(movsPers);
-                  if (Array.isArray(cfgSis) && cfgSis.length > 0) {
+                        if (Array.isArray(sucs) && sucs.length > 0) {
         const sucIdObjetivo = Number(rider?.sucursal_id || 1);
-        const filaSuc =
-          cfgSis.find((r) => Number(r.id) === sucIdObjetivo && r.local_lat && r.local_lng) ||
-          cfgSis.find((r) => r.local_lat && r.local_lng);
-        if (filaSuc) {
-          setCoordsLocal({ lat: Number(filaSuc.local_lat), lng: Number(filaSuc.local_lng) });
+        const miSuc =
+          sucs.find((s) => Number(s.id) === sucIdObjetivo && s.latitud && s.longitud) ||
+          sucs.find((s) => s.latitud && s.longitud);
+        if (miSuc) {
+          setCoordsLocal({ lat: Number(miSuc.latitud), lng: Number(miSuc.longitud) });
         }
       }
 
