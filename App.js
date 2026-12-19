@@ -296,7 +296,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 api('sucursales?select=id,nombre,telefono_whatsapp,direccion'),
         chatPedidoActivo ? api(`mensajes_pedido?pedido_id=eq.${chatPedidoActivo.id}&select=*&order=creado_en.asc`) : Promise.resolve([]),
         api(`movimientos_personal?trabajador_id=eq.${rider.id}&order=creado_en.desc&limit=50`).catch(() => []),
-                api('configuracion_pagos?select=id,local_lat,local_lng').catch(() => [])
+            api('config_sistema?id=eq.1&select=id,local_lat,local_lng').catch(() => [])
       ]);
       if (Array.isArray(sucs)) setSucursalesLista(sucs);
       if (chatPedidoActivo && Array.isArray(msgs)) setMensajesChat(msgs);
