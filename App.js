@@ -1089,16 +1089,15 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const partesDir = String(p.direccion || '').split('|');
             const dirTexto = (partesDir[0] || 'Dirección GPS').trim();
             const notaDir = partesDir.slice(1).join(' · ').trim();
-                                          const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                                                          const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
                 const dirLimpia = dirTexto.replace(/https?:\/\/\S+/gi, '').trim() || dirTexto;
-                const domG = 'https://' + 'www.' + 'google' + '.com/maps';
-                const domW = 'https://' + 'waze' + '.com/ul';
                 const linkMaps = matchCoords
-                  ? domG + '/dir/?api=1&destination=' + matchCoords[1] + ',' + matchCoords[2] + '&travelmode=driving'
-                  : domG + '/search/?api=1&query=' + encodeURIComponent(dirLimpia);
+                  ? 'geo:' + matchCoords[1] + ',' + matchCoords[2] + '?q=' + matchCoords[1] + ',' + matchCoords[2]
+                  : 'geo:0,0?q=' + encodeURIComponent(dirLimpia);
                 const linkWaze = matchCoords
-                  ? domW + '?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
-                  : domW + '?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
+                  ? 'waze://?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
+                  : 'waze://?q=' + encodeURIComponent(dirLimpia) + '&navigate=yes';
+
 
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
