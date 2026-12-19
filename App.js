@@ -449,10 +449,10 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     var dLat=${destLat !== null ? destLat : 'null'}, dLng=${destLng !== null ? destLng : 'null'};
     var map = L.map('map', { zoomControl: false }).setView([rLat, rLng], 15);
     L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
-    var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize:, iconAnchor: [11, 11] });
+        var pulseIcon = L.divIcon({ className: '', html: '<div style="width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:12px;height:12px;border-radius:50%;background:#3B82F6;border:2.5px solid #FFF;"></div></div>', iconSize: new Array(22, 22), iconAnchor: new Array(11, 11) });
     L.marker([rLat, rLng], { icon: pulseIcon }).addTo(map);
     if (dLat !== null && dLng !== null) {
-      var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize:, iconAnchor: [40, 13] });
+          var destIcon = L.divIcon({ className: '', html: '<div style="background:#E50914;color:#FFF;font-weight:900;font-size:11px;padding:4px 8px;border-radius:12px;border:2px solid #F5B841;white-space:nowrap;">📍 Destino</div>', iconSize: new Array(80, 26), iconAnchor: new Array(40, 13) });
       L.marker([dLat, dLng], { icon: destIcon }).addTo(map);
       var line = L.polyline([[rLat, rLng], [dLat, dLng]], { color: '#F5B841', weight: 4, dashArray: '8, 8' }).addTo(map);
       map.fitBounds(line.getBounds(), { padding: [50, 50] });
