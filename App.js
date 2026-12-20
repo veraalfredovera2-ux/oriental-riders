@@ -1278,10 +1278,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
             const gBase = ['https:', '', 'www.goo' + 'gle.com', 'maps', 'dir', '?api=1&destination='].join('/');
                         const wBase = ['https:', '', 'wa' + 'ze.com', 'ul'].join('/');
+                        const wScheme = 'wa' + 'ze://';
             const linkMaps = gBase + destinoRuta + '&travelmode=driving';
             const linkWaze = matchCoords
-              ? wBase + '?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
-              : wBase + '?q=' + destinoRuta + '&navigate=yes';
+              ? wScheme + '?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes'
+              : wScheme + '?q=' + destinoRuta + '&navigate=yes';
 
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
