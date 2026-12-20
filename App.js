@@ -1335,7 +1335,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 
               </View>
                         );
-          }))}
+          })}
 
       </ScrollView>
           )
