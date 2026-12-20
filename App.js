@@ -1170,9 +1170,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             </View>
           );
             }) : null}
-  {tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
+  {(tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
     (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
-    (tab === 'en_curso' && disponibles.length > 0 ? (
+    tab === 'en_curso' && disponibles.length > 0 ? (
       <TouchableOpacity
         onPress={() => setTab('disponibles')}
         style={{
