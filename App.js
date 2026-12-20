@@ -1169,7 +1169,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               )}
             </View>
           );
-        })
+        })}
   
   {(tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
   (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
