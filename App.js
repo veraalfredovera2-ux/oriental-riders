@@ -1276,8 +1276,13 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             const notaDir = partesDir.slice(1).join(' · ').trim();
             const matchCoords = dirTexto.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
             const destinoRuta = matchCoords ? `${matchCoords[1]},${matchCoords[2]}` : encodeURIComponent(dirTexto);
-            const linkMaps = matchCoords ? 'https://google.com' + '/maps/search/?api=1&query=' + matchCoords[1] + ',' + matchCoords[2] : 'https://google.com' + '/maps/search/?api=1&query=' + destinoRuta;
-            const linkWaze = matchCoords ? 'https://waze.com' + '/ul?ll=' + matchCoords[1] + ',' + matchCoords[2] + '&navigate=yes' : 'https://waze.com' + '/ul?q=' + destinoRuta + '&navigate=yes';
+            const gBase = ['https:', '', 'www.goo' + 'gle.com', 'maps', 'dir', '?api=1&destination='].join('/');
+            const wBase = ['https:', '', 'www.wa' + 'ze.com', 'ul'].join('/');
+            const linkMaps = gBase + destinoRuta + '&travelmode=driving';
+            const linkWaze = matchCoords
+              ? wBase + '?ll=' + matchCoords[1] + '%2C' + matchCoords[2] + '&navigate=yes'
+              : wBase + '?q=' + destinoRuta + '&navigate=yes';
+
             const telCli = String(p.perfiles?.telefono || '').replace(/\D/g, '');
             const waUrl = telCli ? 'https://wa.me' + '/' + (telCli.length === 9 ? '51' + telCli : telCli) : '';
             const primerNombreCli = String(p.perfiles?.nombre_completo || 'Cliente').trim().split(/\s+/)[0];
