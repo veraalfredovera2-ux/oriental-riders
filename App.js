@@ -114,7 +114,8 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
   <script src="${uRot}"></script>
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#18222d;}
-        .leaflet-tile-pane{filter:grayscale(100%) invert(88%) sepia(55%) hue-rotate(175deg) saturate(180%) brightness(90%) contrast(115%);}
+        .leaflet-tile-pane{filter:grayscale(68%) invert(90%) sepia(48%) hue-rotate(174deg) saturate(215%) brightness(88%) contrast(122%);}
+        
     .leaflet-control-attribution,.leaflet-control-rotate{display:none!important;}
   </style>
   </head><body>
