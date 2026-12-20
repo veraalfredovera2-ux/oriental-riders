@@ -1169,8 +1169,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               )}
             </View>
           );
-        })}
-  
+            }) : null}
   {(tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
   (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
           <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
