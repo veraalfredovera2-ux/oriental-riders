@@ -253,8 +253,11 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [noLeidosRider, setNoLeidosRider] = useState(0);
   const [leidoChatRiderTs, setLeidoChatRiderTs] = useState(0);
 
-  useEffect(() => {
-    const ids = enCurso.map((p) => p.id).filter(Boolean);
+    useEffect(() => {
+    const ids = (pedidos || [])
+      .filter((p) => Number(p.rider_id) === Number(rider?.id) && p.estado !== 'Completado' && p.estado !== 'Cancelado')
+      .map((p) => p.id)
+      .filter(Boolean);
     if (ids.length === 0) { setNoLeidosRider(0); return; }
     const checkNoLeidos = async () => {
       try {
@@ -273,7 +276,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     checkNoLeidos();
     const iv = setInterval(checkNoLeidos, 3000);
     return () => clearInterval(iv);
-  }, [enCurso.length, tab, chatPedidoActivo?.id, leidoChatRiderTs]);
+  }, [pedidos, rider?.id, tab, chatPedidoActivo?.id, leidoChatRiderTs]);
 
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
