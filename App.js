@@ -385,8 +385,22 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     setRider(null);
     idsDisponiblesRef.current = null;
   }
-
   async function aceptarPedido(ped) {
+    setCargando(true);
+    try {
+      await api(`pedidos?id=eq.${ped.id}`, 'PATCH', {
+        rider_id: rider.id,
+        rider_nombre: rider.nombre_completo,
+        estado_rider: 'Aceptado'
+      });
+      await cargarTodo();
+      setSeccionPrivada(null);
+      setTab('en_curso');
+      setAviso({ t: '✅ Pedido aceptado', m: 'La tienda ya sabe que vas a recogerlo. Al retirarlo, pulsa Pedido recogido.' });
+    } catch (e) { setAviso({ t: 'Error', m: e.message }); } finally { setCargando(false); }
+  }
+
+  async function recogerPedido(ped) {
     setCargando(true);
     try {
       await api(`pedidos?id=eq.${ped.id}`, 'PATCH', {
@@ -396,8 +410,8 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
         estado_rider: 'En camino'
       });
       await cargarTodo();
-      setTab('en_curso');
-      setAviso({ t: 'Pedido aceptado', m: `Ahora estás llevando el pedido ${ped.numero_pedido}.` });
+      setTab('en_ruta');
+      setAviso({ t: '🛵 En camino al cliente', m: 'Pedido recogido en tienda. Dirígete al punto de entrega.' });
     } catch (e) { setAviso({ t: 'Error', m: e.message }); } finally { setCargando(false); }
   }
 
@@ -788,7 +802,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     {[
                       { id: 'disponibles', label: `🔔 Nuevos (${disponibles.length})` },
-                      { id: 'en_ruta', label: `🛵 En ruta (${enCurso.length})` },
+                      { id: 'en_curso', label: `🛵 En ruta (${enCurso.length})` },
                       { id: 'chats', label: `💬 Chat (${enCurso.length})` }
                     ].map((t) => (
                       <TouchableOpacity
@@ -1280,26 +1294,44 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
 </TouchableOpacity>
 </View>
 )}
-                {tab === 'disponibles' && (
-                  <TouchableOpacity style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 12 }} onPress={() => aceptarPedido(p)}>
-                    <Text style={{ color: '#000000', fontSize: 14, fontWeight: '900' }}>Pedido recogido (En camino)</Text>
+                            {tab === 'disponibles' && (
+              <TouchableOpacity
+                style={{ backgroundColor: DORADO, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 12 }}
+                onPress={() => aceptarPedido(p)}
+              >
+                <Text style={{ color: '#000000', fontSize: 15, fontWeight: '900' }}>✅ ACEPTAR PEDIDO</Text>
+              </TouchableOpacity>
+            )}
+            {tab === 'en_curso' && (
+              <View style={{ gap: 8, marginTop: 12 }}>
+                {p.estado !== 'En camino' ? (
+                  <TouchableOpacity
+                    style={{ backgroundColor: '#FFFFFF', borderRadius: 12, paddingVertical: 14, alignItems: 'center' }}
+                    onPress={() => recogerPedido(p)}
+                  >
+                    <Text style={{ color: '#000000', fontSize: 15, fontWeight: '900' }}>🛵 PEDIDO RECOGIDO (En camino)</Text>
                   </TouchableOpacity>
-                )}
-                {tab === 'en_curso' && (
-                  <View style={{ gap: 8, marginTop: 12 }}>
-                    <TouchableOpacity style={{ backgroundColor: '#D97706', borderRadius: 999, paddingVertical: 12, alignItems: 'center' }} onPress={() => avisarEnPuerta(p)}>
-                      <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>🔔 Estoy en la puerta (Timbrar)</Text>
+                ) : (
+                  <>
+                    <TouchableOpacity
+                      style={{ backgroundColor: '#1E293B', borderWidth: 1, borderColor: '#38BDF8', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+                      onPress={() => avisarEnPuerta(p)}
+                    >
+                      <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900' }}>📍 Avisar en puerta (Timbrar)</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={{ backgroundColor: p.recibido_cliente ? '#FFFFFF' : '#374151', borderRadius: 999, paddingVertical: 14, alignItems: 'center' }}
+                      style={{ backgroundColor: p.recibido_cliente ? '#16A34A' : '#334155', borderRadius: 12, paddingVertical: 14, alignItems: 'center' }}
                       onPress={() => finalizarEntrega(p)}
                     >
-                      <Text style={{ color: p.recibido_cliente ? '#000000' : '#E5E7EB', fontSize: 14, fontWeight: '900' }}>
-                        {p.recibido_cliente ? 'Confirmar entrega' : 'Esperando recepción del cliente'}
+                      <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>
+                        {p.recibido_cliente ? '✅ Confirmar entrega finalizada' : '⏳ Esperando confirmación del cliente'}
                       </Text>
                     </TouchableOpacity>
-                  </View>
+                  </>
                 )}
+              </View>
+            )}
+
               </View>
             );
           })
