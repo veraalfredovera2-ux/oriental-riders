@@ -128,7 +128,7 @@ const MapaFondoGlovo = React.memo(({ lat, lng, clientesPts, sLat, sLng }) => {
       rotate: true,
       touchRotate: true
     }).setView([curLat, curLng], 17.2);
-    L.tileLayer('${uTile}', { maxZoom: 19 }).addTo(map);
+    L.tileLayer('${uTile}', { maxNativeZoom: 19, maxZoom: 19 }).addTo(map);
 
     var pulseIcon = L.divIcon({
       className: '',
