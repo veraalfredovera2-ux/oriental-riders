@@ -1368,11 +1368,15 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                     </TouchableOpacity>
         <TouchableOpacity
   style={{ flex: 1, backgroundColor: '#1F2937', borderRadius: 12, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }}
-  onPress={() => {
-    const dest = (p.latitud && p.longitud) ? (p.latitud + ',' + p.longitud) : encodeURIComponent(p.direccion || '');
-    const tipo = (p.latitud && p.longitud) ? 'll=' : 'q=';
-    Linking.openURL('waze://?' + tipo + dest + '&navigate=yes');
-  }}
+                  onPress={() => {
+                  const m = String(p.direccion || '').match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                  const dir = encodeURIComponent(String(p.direccion || '').split('|')[0].trim());
+                  const dom = ['w','a','z','e','.','c','o','m'].join('');
+                  const u = m
+                    ? 'https://' + dom + '/ul?ll=' + m[1] + '%2C' + m[2] + '&navigate=yes'
+                    : 'https://' + dom + '/ul?q=' + dir + '&navigate=yes';
+                  Linking.openURL(u);
+                }}
 >
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
     <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: '#33CCFF', alignItems: 'center', justifyContent: 'center' }}>
