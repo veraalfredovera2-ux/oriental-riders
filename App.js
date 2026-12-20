@@ -248,6 +248,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
   const [enLineaRider, setEnLineaRider] = useState(true);
   const [ubicacionRider, setUbicacionRider] = useState({ lat: -12.0464, lng: -77.0428 });
     const [panelMinimizado, setPanelMinimizado] = useState(false);
+    const [menuAbierto, setMenuAbierto] = useState(false);
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
     
@@ -603,32 +604,104 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
           </View>
         )}
       </View>
+      {/* BARRA SUPERIOR ESTILO GLOVO: MENÚ PRIVADO + PÍLDORA DE ESTADO */}
+      <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingHorizontal: 16, paddingRight: 74, zIndex: 25 }}>
+        <TouchableOpacity
+          onPress={() => setMenuAbierto(true)}
+          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(15, 23, 42, 0.96)', borderWidth: 1.5, borderColor: '#334155', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900' }}>☰</Text>
+        </TouchableOpacity>
 
-      {/* PÍLDORA FLOTANTE SUPERIOR ESTILO GLOVO */}
-            <View pointerEvents="box-none" style={{ alignItems: 'center', paddingTop: 12, zIndex: 20 }}>
         <TouchableOpacity
           onPress={() => setEnLineaRider(!enLineaRider)}
-          style={{
-            backgroundColor: 'rgba(15, 23, 42, 0.94)',
-            paddingHorizontal: 22,
-            paddingVertical: 10,
-            borderRadius: 24,
-            borderWidth: 1.5,
-            borderColor: enLineaRider ? '#22C55E' : '#EF4444',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10
-          }}
+          style={{ backgroundColor: 'rgba(15, 23, 42, 0.96)', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 24, borderWidth: 1.5, borderColor: enLineaRider ? '#22C55E' : '#EF4444', flexDirection: 'row', alignItems: 'center', gap: 10 }}
         >
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: enLineaRider ? '#22C55E' : '#EF4444' }} />
           <View>
             <Text style={{ color: '#94A3B8', fontSize: 10, fontWeight: '800', textAlign: 'center' }}>Estado</Text>
-            <Text style={{ color: '#FFF', fontSize: 15, fontWeight: '900' }}>
-              {enLineaRider ? 'En línea' : 'Fuera de línea'}
-            </Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '900' }}>{enLineaRider ? 'En línea' : 'Fuera de línea'}</Text>
           </View>
         </TouchableOpacity>
       </View>
+
+      {/* MENÚ LATERAL PRIVADO DEL RIDER */}
+      {menuAbierto && (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 999, flexDirection: 'row' }}>
+          <View style={{ width: '82%', maxWidth: 340, backgroundColor: '#12151C', height: '100%', borderRightWidth: 1, borderRightColor: '#262C3A' }}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+              <View style={{ backgroundColor: '#134E4A', paddingTop: 28, paddingBottom: 24, paddingHorizontal: 20, borderBottomRightRadius: 28 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                  <Image source={LOGO_RIDERS} style={{ width: 46, height: 46, borderRadius: 12, borderWidth: 1.5, borderColor: DORADO }} />
+                  <TouchableOpacity onPress={() => setMenuAbierto(false)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: '#FFF', fontSize: 16, fontWeight: '900' }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+                <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900' }}>Hola, {String(rider.nombre_completo || 'Rider').split(' ')[0]} 👋</Text>
+                <Text style={{ color: '#A7F3D0', fontSize: 12, fontWeight: '700', marginTop: 4 }}>{rider.direccion_predeterminada || 'Turno activo'}</Text>
+              </View>
+              <View style={{ padding: 16, gap: 12 }}>
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={{ flex: 1, backgroundColor: '#1C212B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#2D3545' }}>
+                    <Text style={{ fontSize: 20, marginBottom: 6 }}>⭐</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>Puntos regalo</Text>
+                    <Text style={{ color: DORADO, fontSize: 18, fontWeight: '900', marginTop: 2 }}>{puntos}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => { setTab('ganancias'); setPanelMinimizado(false); setMenuAbierto(false); }} style={{ flex: 1, backgroundColor: '#1C212B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#2D3545' }}>
+                    <Text style={{ fontSize: 20, marginBottom: 6 }}>💵</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>Ganancias hoy</Text>
+                    <Text style={{ color: '#22C55E', fontSize: 18, fontWeight: '900', marginTop: 2 }}>S/ {ganHoy.toFixed(2)}</Text>
+                    <Text style={{ color: '#6EE7B7', fontSize: 10, fontWeight: '700', marginTop: 2 }}>Ver historial ›</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <TouchableOpacity onPress={() => { setTab('caja'); setPanelMinimizado(false); setMenuAbierto(false); }} style={{ flex: 1, backgroundColor: '#1C212B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#2D3545' }}>
+                    <Text style={{ fontSize: 20, marginBottom: 6 }}>💰</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>Efectivo en caja</Text>
+                    <Text style={{ color: efectivoPorRendir > 0 ? '#EF4444' : '#22C55E', fontSize: 18, fontWeight: '900', marginTop: 2 }}>S/ {efectivoPorRendir.toFixed(2)}</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '700', marginTop: 2 }}>Ver detalle ›</Text>
+                  </TouchableOpacity>
+                  <View style={{ flex: 1, backgroundColor: '#1C212B', padding: 14, borderRadius: 16, borderWidth: 1, borderColor: '#2D3545' }}>
+                    <Text style={{ fontSize: 20, marginBottom: 6 }}>🕒</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '800' }}>Entregados hoy</Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginTop: 2 }}>{listaHoy.length}</Text>
+                    <Text style={{ color: '#9CA3AF', fontSize: 10, fontWeight: '700', marginTop: 2 }}>Pedidos cerrados</Text>
+                  </View>
+                </View>
+
+                <View style={{ marginTop: 8, backgroundColor: '#181C24', borderRadius: 16, borderWidth: 1, borderColor: '#262C3A', overflow: 'hidden' }}>
+                  <TouchableOpacity onPress={() => { setTab('disponibles'); setPanelMinimizado(false); setMenuAbierto(false); }} style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#262C3A', gap: 12 }}>
+                    <Text style={{ fontSize: 18 }}>📦</Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800' }}>Pedidos disponibles ({disponibles.length})</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setTab('en_ruta'); setPanelMinimizado(false); setMenuAbierto(false); }} style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#262C3A', gap: 12 }}>
+                    <Text style={{ fontSize: 18 }}>🛵</Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800' }}>Entregas en ruta ({enCurso.length})</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { setTab('historial'); setPanelMinimizado(false); setMenuAbierto(false); }} style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#262C3A', gap: 12 }}>
+                    <Text style={{ fontSize: 18 }}>📋</Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800' }}>Historial de entregas ({entregados.length})</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => { const n = !sonidoOn; setSonidoOn(n); if (n) sonarAlertaRider(); }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      <Text style={{ fontSize: 18 }}>{sonidoOn ? '🔔' : '🔕'}</Text>
+                      <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800' }}>Sonido de alertas</Text>
+                    </View>
+                    <Text style={{ color: sonidoOn ? '#22C55E' : '#EF4444', fontSize: 12, fontWeight: '900' }}>{sonidoOn ? 'ACTIVADO' : 'MUDO'}</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity onPress={() => { setMenuAbierto(false); cerrarSesion(); }} style={{ marginTop: 10, backgroundColor: '#2A1619', borderWidth: 1, borderColor: '#EF4444', paddingVertical: 14, borderRadius: 14, alignItems: 'center' }}>
+                  <Text style={{ color: '#FCA5A5', fontWeight: '900', fontSize: 14 }}>🚪 Cerrar sesión</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </View>
+          <TouchableOpacity activeOpacity={1} onPress={() => setMenuAbierto(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.65)' }} />
+        </View>
+      )}
+
 
       {/* PANEL DESLIZABLE INFERIOR (DESLIZA HACIA ABAJO O TOCA PARA VER EL MAPA COMPLETO) */}
       {panelMinimizado ? (
