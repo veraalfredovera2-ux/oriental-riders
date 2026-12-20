@@ -250,6 +250,31 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [panelMinimizado, setPanelMinimizado] = useState(false);
     const [menuAbierto, setMenuAbierto] = useState(false);
     const [seccionPrivada, setSeccionPrivada] = useState(null);
+    const [noLeidosRider, setNoLeidosRider] = useState(0);
+  const [leidoChatRiderTs, setLeidoChatRiderTs] = useState(0);
+
+  useEffect(() => {
+    const ids = enCurso.map((p) => p.id).filter(Boolean);
+    if (ids.length === 0) { setNoLeidosRider(0); return; }
+    const checkNoLeidos = async () => {
+      try {
+        const res = await api(`mensajes_pedido?pedido_id=in.(${ids.join(',')})&emisor=eq.cliente&order=creado_en.desc&limit=20`);
+        if (Array.isArray(res)) {
+          if (tab === 'chats' && chatPedidoActivo) {
+            setLeidoChatRiderTs(Date.now());
+            setNoLeidosRider(0);
+          } else {
+            const cnt = res.filter((m) => new Date(m.creado_en || 0).getTime() > leidoChatRiderTs).length;
+            setNoLeidosRider(cnt);
+          }
+        }
+      } catch (e) {}
+    };
+    checkNoLeidos();
+    const iv = setInterval(checkNoLeidos, 3000);
+    return () => clearInterval(iv);
+  }, [enCurso.length, tab, chatPedidoActivo?.id, leidoChatRiderTs]);
+
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
     
@@ -799,25 +824,40 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                 </View>
 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: 14 }}>
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                                    <View style={{ flexDirection: 'row', gap: 8 }}>
                     {[
-                      { id: 'disponibles', label: `🔔 Nuevos (${disponibles.length})` },
-                      { id: 'en_curso', label: `🛵 En ruta (${enCurso.length})` },
-                      { id: 'chats', label: `💬 Chat (${enCurso.length})` }
+                      { id: 'disponibles', label: `🔔 Nuevos (${disponibles.length})`, badge: 0 },
+                      { id: 'en_curso', label: `🛵 En ruta (${enCurso.length})`, badge: 0 },
+                      { id: 'chats', label: `💬 Chat (${enCurso.length})`, badge: noLeidosRider }
                     ].map((t) => (
                       <TouchableOpacity
                         key={t.id}
-                        onPress={() => { setTab(t.id); setChatPedidoActivo(null); }}
+                        onPress={() => {
+                          setTab(t.id);
+                          setChatPedidoActivo(null);
+                          if (t.id === 'chats') {
+                            setLeidoChatRiderTs(Date.now());
+                            setNoLeidosRider(0);
+                          }
+                        }}
                         style={{
                           paddingVertical: 10,
                           paddingHorizontal: 14,
                           borderRadius: 12,
                           backgroundColor: tab === t.id ? ROJO : '#1E2129',
                           borderWidth: 1,
-                          borderColor: tab === t.id ? DORADO : BORDE
+                          borderColor: t.badge > 0 ? '#EF4444' : tab === t.id ? DORADO : BORDE,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6
                         }}
                       >
                         <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 11 }}>{t.label}</Text>
+                        {t.badge > 0 && (
+                          <View style={{ backgroundColor: '#EF4444', minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '900' }}>{t.badge}</Text>
+                          </View>
+                        )}
                       </TouchableOpacity>
                     ))}
                   </View>
