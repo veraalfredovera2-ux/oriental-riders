@@ -1170,14 +1170,51 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
             </View>
           );
             }) : null}
-  {(tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
-  (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
-          <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
-            <Text style={{ color: '#9CA3AF', fontSize: 14, textAlign: 'center' }}>
-              {tab === 'disponibles' ? 'No hay pedidos listos en cocina ahora.' : tab === 'en_curso' ? 'No tienes entregas activas en ruta.' : 'Aún no registras entregas completadas.'}
-            </Text>
-          </View>
-        ) : (
+  {tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
+    (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
+    tab === 'en_curso' && disponibles.length > 0 ? (
+      <TouchableOpacity
+        onPress={() => setTab('disponibles')}
+        style={{
+          backgroundColor: '#181C24',
+          borderWidth: 1.5,
+          borderColor: DORADO,
+          borderRadius: 18,
+          padding: 22,
+          alignItems: 'center',
+          gap: 10
+        }}
+      >
+        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(245, 184, 65, 0.15)', alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 22 }}>🛵</Text>
+        </View>
+        <Text style={{ color: DORADO, fontSize: 15, fontWeight: '900', textAlign: 'center' }}>
+          Nuevo pedido disponible para entregar
+        </Text>
+        <Text style={{ color: '#9CA3AF', fontSize: 12, textAlign: 'center' }}>
+          Tienes {disponibles.length} entrega(s) lista(s) para aceptar ahora
+        </Text>
+        <View style={{ backgroundColor: DORADO, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 12, marginTop: 4 }}>
+          <Text style={{ color: '#000000', fontWeight: '900', fontSize: 12 }}>🔔 VER PEDIDO DISPONIBLE</Text>
+        </View>
+      </TouchableOpacity>
+    ) : (
+      <View style={{ backgroundColor: '#181C24', borderWidth: 1, borderColor: '#262C3A', borderRadius: 18, padding: 24, alignItems: 'center', gap: 6 }}>
+        <Text style={{ fontSize: 22 }}>✨</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', textAlign: 'center' }}>
+          {tab === 'disponibles'
+            ? 'Sin nuevos pedidos por ahora'
+            : tab === 'en_curso'
+            ? 'Sin entregas activas en ruta'
+            : 'Aún no tienes entregas registradas'}
+        </Text>
+        <Text style={{ color: '#9CA3AF', fontSize: 11, textAlign: 'center' }}>
+          Te avisaremos al instante en cuanto entre una nueva entrega
+        </Text>
+      </View>
+    )
+  ) : (
+
                     (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).map(p => {
             const partesDir = String(p.direccion || '').split('|');
             const dirTexto = (partesDir[0] || 'Dirección GPS').trim();
