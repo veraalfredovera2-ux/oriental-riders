@@ -735,9 +735,21 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity onPress={() => { setMenuAbierto(false); cerrarSesion(); }} style={{ marginTop: 10, backgroundColor: '#2A1619', borderWidth: 1, borderColor: '#EF4444', paddingVertical: 14, borderRadius: 14, alignItems: 'center' }}>
+                                <TouchableOpacity
+                  onPress={async () => {
+                    setMenuAbierto(false);
+                    setSeccionPrivada(null);
+                    setRider(null);
+                    try {
+                      if (typeof localStorage !== 'undefined') localStorage.clear();
+                      if (typeof AsyncStorage !== 'undefined') await AsyncStorage.clear();
+                    } catch (e) {}
+                  }}
+                  style={{ marginTop: 10, backgroundColor: '#2A1619', borderWidth: 1, borderColor: '#EF4444', paddingVertical: 14, borderRadius: 14, alignItems: 'center' }}
+                >
                   <Text style={{ color: '#FCA5A5', fontWeight: '900', fontSize: 14 }}>🚪 Cerrar sesión</Text>
                 </TouchableOpacity>
+
               </View>
             </ScrollView>
           </View>
