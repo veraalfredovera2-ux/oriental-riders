@@ -798,7 +798,7 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
                   </TouchableOpacity>
                 </View>
 
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginBottom: 14 }}>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     {[
                       { id: 'disponibles', label: `🔔 Nuevos (${disponibles.length})` },
@@ -1169,8 +1169,9 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
               )}
             </View>
           );
-        })() :
-        (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
+        })()
+        {(tab === 'disponibles' || tab === 'en_curso' || tab === 'historial') && (
+  (tab === 'disponibles' ? disponibles : tab === 'en_curso' ? enCurso : entregados).length === 0 ? (
           <View style={{ backgroundColor: TARJETA, borderWidth: 1, borderColor: BORDE, borderRadius: 16, padding: 24, alignItems: 'center' }}>
             <Text style={{ color: '#9CA3AF', fontSize: 14, textAlign: 'center' }}>
               {tab === 'disponibles' ? 'No hay pedidos listos en cocina ahora.' : tab === 'en_curso' ? 'No tienes entregas activas en ruta.' : 'Aún no registras entregas completadas.'}
