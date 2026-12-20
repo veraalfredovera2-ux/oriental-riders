@@ -252,32 +252,33 @@ const [periodoGanancia, setPeriodoGanancia] = useState('hoy');
     const [seccionPrivada, setSeccionPrivada] = useState(null);
     const [noLeidosRider, setNoLeidosRider] = useState(0);
   const [leidoChatRiderTs, setLeidoChatRiderTs] = useState(0);
-
-    useEffect(() => {
+  useEffect(() => {
     const ids = (pedidos || [])
-      .filter((p) => Number(p.rider_id) === Number(rider?.id) && p.estado !== 'Completado' && p.estado !== 'Cancelado')
+      .filter((p) => p.estado !== 'Completado' && p.estado !== 'Cancelado' && (Number(p.rider_id) === Number(rider?.id) || String(p.rider_nombre || '').toLowerCase() === String(rider?.nombre_completo || '').toLowerCase()))
       .map((p) => p.id)
       .filter(Boolean);
     if (ids.length === 0) { setNoLeidosRider(0); return; }
     const checkNoLeidos = async () => {
       try {
-        const res = await api(`mensajes_pedido?pedido_id=in.(${ids.join(',')})&emisor=eq.cliente&order=creado_en.desc&limit=20`);
+        const res = await api(`mensajes_pedido?pedido_id=in.(${ids.join(',')})&order=creado_en.desc&limit=30`);
         if (Array.isArray(res)) {
           if (tab === 'chats' && chatPedidoActivo) {
             setLeidoChatRiderTs(Date.now());
             setNoLeidosRider(0);
           } else {
-            const cnt = res.filter((m) => new Date(m.creado_en || 0).getTime() > leidoChatRiderTs).length;
+            const cnt = res.filter((m) => {
+              const em = String(m.emisor || '').toLowerCase();
+              return em === 'cliente' && new Date(m.creado_en || 0).getTime() > leidoChatRiderTs;
+            }).length;
             setNoLeidosRider(cnt);
           }
         }
       } catch (e) {}
     };
     checkNoLeidos();
-    const iv = setInterval(checkNoLeidos, 3000);
+    const iv = setInterval(checkNoLeidos, 2500);
     return () => clearInterval(iv);
-  }, [pedidos, rider?.id, tab, chatPedidoActivo?.id, leidoChatRiderTs]);
-
+  }, [pedidos, rider?.id, rider?.nombre_completo, tab, chatPedidoActivo?.id, leidoChatRiderTs]);
   const touchStartYRef = useRef(0);
     const [coordsLocal, setCoordsLocal] = useState({ lat: null, lng: null });
     
